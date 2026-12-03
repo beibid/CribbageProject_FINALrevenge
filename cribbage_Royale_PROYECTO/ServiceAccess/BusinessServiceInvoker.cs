@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.ServiceModel;
 using CribbageRoyale.Contracts.FaultContracts;
 using Microsoft.Extensions.Logging;
@@ -26,7 +27,38 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
             Func<TChannel, TResult> operation,
             Func<ServiceFailureReason, TFailure?, TResult> buildFailedResult)
         {
-            ChannelFactory<TChannel> factory = new ChannelFactory<TChannel>(_endpointName);
+            TResult result;
+
+            try
+            {
+                ChannelFactory<TChannel> factory = new ChannelFactory<TChannel>(_endpointName);
+                result = CallService(factory, sessionToken, operation, buildFailedResult);
+            }
+            catch (ConfigurationErrorsException configurationException)
+            {
+                RegisterConfigurationFailure(configurationException);
+                result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
+            }
+            catch (UriFormatException uriFormatException)
+            {
+                RegisterConfigurationFailure(uriFormatException);
+                result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                RegisterConfigurationFailure(invalidOperationException);
+                result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
+            }
+
+            return result;
+        }
+
+        private TResult CallService<TResult>(
+            ChannelFactory<TChannel> factory,
+            string sessionToken,
+            Func<TChannel, TResult> operation,
+            Func<ServiceFailureReason, TFailure?, TResult> buildFailedResult)
+        {
             TChannel channel = factory.CreateChannel();
             bool callSucceeded;
 
@@ -69,6 +101,11 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 RegisterFailure(ServiceFailureReason.ServerError, serviceFaultException);
                 result = buildFailedResult(ServiceFailureReason.ServerError, null);
             }
+            catch (FaultException faultException)
+            {
+                RegisterFailure(ServiceFailureReason.ServerError, faultException);
+                result = buildFailedResult(ServiceFailureReason.ServerError, null);
+            }
             catch (EndpointNotFoundException endpointNotFoundException)
             {
                 RegisterFailure(ServiceFailureReason.ServerUnavailable, endpointNotFoundException);
@@ -108,6 +145,14 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 "The operation on {Endpoint} could not be completed. Reason: {Reason}.",
                 _endpointName,
                 reason);
+        }
+
+        private void RegisterConfigurationFailure(Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "The channel to {Endpoint} could not be created. Check the client configuration.",
+                _endpointName);
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using CribbageRoyale.Contracts.DataContracts;
@@ -14,10 +15,12 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
         private const string EndpointName = "StatisticsEndpoint";
 
         private readonly ILogger _logger;
+        private readonly ChannelCloser _channelCloser;
 
         public StatisticsServiceClient(ILogger logger)
         {
             _logger = logger;
+            _channelCloser = new ChannelCloser(logger);
         }
 
         public Task<ScoreboardResult> GetScoreboardAsync()
@@ -27,16 +30,24 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
 
         private ScoreboardResult RequestScoreboard()
         {
-            ChannelFactory<IStatistics> factory = new ChannelFactory<IStatistics>(EndpointName);
             ScoreboardResult scoreboardResult;
 
             try
             {
+                ChannelFactory<IStatistics> factory = new ChannelFactory<IStatistics>(EndpointName);
                 scoreboardResult = CallScoreboard(factory);
             }
-            finally
+            catch (ConfigurationErrorsException configurationException)
             {
-                CloseFactory(factory);
+                scoreboardResult = BuildFailure(ServiceFailureReason.ServerUnavailable, configurationException);
+            }
+            catch (UriFormatException uriFormatException)
+            {
+                scoreboardResult = BuildFailure(ServiceFailureReason.ServerUnavailable, uriFormatException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                scoreboardResult = BuildFailure(ServiceFailureReason.ServerUnavailable, invalidOperationException);
             }
 
             return scoreboardResult;
@@ -44,17 +55,23 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
 
         private ScoreboardResult CallScoreboard(ChannelFactory<IStatistics> factory)
         {
+            IStatistics channel = factory.CreateChannel();
+            bool callSucceeded = false;
             ScoreboardResult scoreboardResult;
 
             try
             {
-                IStatistics channel = factory.CreateChannel();
                 List<ScoreboardEntry> entries = channel.GetScoreboard();
                 scoreboardResult = new ScoreboardResult(true, ServiceFailureReason.None, entries);
+                callSucceeded = true;
             }
             catch (FaultException<ServiceFault> faultException)
             {
                 scoreboardResult = BuildServerFaultFailure(faultException);
+            }
+            catch (FaultException faultException)
+            {
+                scoreboardResult = BuildFailure(ServiceFailureReason.ServerError, faultException);
             }
             catch (EndpointNotFoundException endpointNotFoundException)
             {
@@ -68,6 +85,9 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
             {
                 scoreboardResult = BuildFailure(ServiceFailureReason.ServerUnavailable, communicationException);
             }
+
+            _channelCloser.Release((ICommunicationObject)channel, callSucceeded);
+            _channelCloser.Release(factory, callSucceeded);
 
             return scoreboardResult;
         }
@@ -86,32 +106,8 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
         private ScoreboardResult BuildFailure(ServiceFailureReason reason, Exception exception)
         {
             _logger.LogError(exception, "The scoreboard could not be retrieved. Reason: {Reason}.", reason);
-            return new ScoreboardResult(false, reason, new List<ScoreboardEntry>());
-        }
 
-        private void CloseFactory(ChannelFactory<IStatistics> factory)
-        {
-            if (factory.State == CommunicationState.Faulted)
-            {
-                factory.Abort();
-            }
-            else
-            {
-                try
-                {
-                    factory.Close();
-                }
-                catch (CommunicationException communicationException)
-                {
-                    _logger.LogWarning(communicationException, "The statistics channel could not be closed.");
-                    factory.Abort();
-                }
-                catch (TimeoutException timeoutException)
-                {
-                    _logger.LogWarning(timeoutException, "The statistics channel timed out while closing.");
-                    factory.Abort();
-                }
-            }
+            return new ScoreboardResult(false, reason, new List<ScoreboardEntry>());
         }
     }
 }

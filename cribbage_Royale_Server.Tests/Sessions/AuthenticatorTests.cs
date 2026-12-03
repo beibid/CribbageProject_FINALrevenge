@@ -1,6 +1,7 @@
 using System;
 using cribbage_Royale_DataAccess.DataAccess;
 using CribbageRoyale.Server.Sessions;
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
@@ -12,6 +13,7 @@ namespace CribbageRoyale.Server.Tests.Sessions
         private const int AccountId = 7;
         private const int FastWorkFactor = 4;
         private const string UserName = "player_one";
+        private const string CorruptedHash = "not-a-bcrypt-hash";
 
         private Mock<IUserRepository> _userRepositoryMock;
         private Authenticator _authenticator;
@@ -27,7 +29,7 @@ namespace CribbageRoyale.Server.Tests.Sessions
             _storedCredentials.PasswordHash = BCrypt.Net.BCrypt.HashPassword(_password, FastWorkFactor);
             _userRepositoryMock = new Mock<IUserRepository>();
             _userRepositoryMock.Setup(repository => repository.FindCredentials(UserName)).Returns(_storedCredentials);
-            _authenticator = new Authenticator(_userRepositoryMock.Object);
+            _authenticator = new Authenticator(_userRepositoryMock.Object, new Mock<ILogger>().Object);
         }
 
         [TestMethod]
@@ -94,6 +96,29 @@ namespace CribbageRoyale.Server.Tests.Sessions
         public void TryVerifyCredentials_EmptyStoredHash_RegistersFailedAttempt()
         {
             _storedCredentials.PasswordHash = string.Empty;
+            UserCredentials credentials;
+
+            bool isVerified = _authenticator.TryVerifyCredentials(UserName, _password, out credentials);
+
+            Assert.IsFalse(isVerified);
+            _userRepositoryMock.Verify(repository => repository.RegisterFailedAttempt(AccountId), Times.Once);
+        }
+
+        [TestMethod]
+        public void TryVerifyCredentials_NullPassword_ReturnsFalseAndRegistersFailedAttempt()
+        {
+            UserCredentials credentials;
+
+            bool isVerified = _authenticator.TryVerifyCredentials(UserName, null, out credentials);
+
+            Assert.IsFalse(isVerified);
+            _userRepositoryMock.Verify(repository => repository.RegisterFailedAttempt(AccountId), Times.Once);
+        }
+
+        [TestMethod]
+        public void TryVerifyCredentials_CorruptedStoredHash_ReturnsFalseAndRegistersFailedAttempt()
+        {
+            _storedCredentials.PasswordHash = CorruptedHash;
             UserCredentials credentials;
 
             bool isVerified = _authenticator.TryVerifyCredentials(UserName, _password, out credentials);

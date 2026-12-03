@@ -4,11 +4,14 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using cribbage_Royale_DataAccess.DataAccess;
+using cribbage_Royale_DataAccess.Models;
+using cribbage_Royale_PROYECTO.Logging;
 using cribbage_Royale_PROYECTO.Mail;
 using cribbage_Royale_PROYECTO.Models;
-using cribbage_Royale_DataAccess.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
+using CribbageRoyale.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
@@ -21,6 +24,7 @@ namespace cribbage_Royale_PROYECTO.Views
         private readonly UserRepository _userRepository = new UserRepository();
         private readonly VerificationCodeRepository _verificationCodeRepository = new VerificationCodeRepository();
         private readonly VerificationEmailSender _emailSender = new VerificationEmailSender();
+        private readonly ILogger _logger = ApplicationLogging.CreateLogger<Register>();
 
         public Register()
         {
@@ -88,7 +92,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private bool DoPasswordsMatch()
         {
-            return string.Equals(GetPassword(), GetConfirmedPassword(), 
+            return string.Equals(GetPassword(), GetConfirmedPassword(),
                 StringComparison.Ordinal);
         }
 
@@ -170,9 +174,6 @@ namespace cribbage_Royale_PROYECTO.Views
                 case RegistrationOutcome.EmailAlreadyRegistered:
                     registerMessagePanel.ShowError(Lang.Register_EmailAlreadyRegisteredMessage);
                     break;
-                case RegistrationOutcome.DatabaseError:
-                    ShowDatabaseError();
-                    break;
                 case RegistrationOutcome.UsernameAlreadyTaken:
                 default:
                     registerMessagePanel.ShowError(Lang.Register_UsernameAlreadyTakenMessage);
@@ -182,12 +183,20 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void SaveAccount()
         {
-            RegistrationOutcome outcome = _userRepository.RegisterAccount(
-                GetUsername(),
-                GetEmail(),
-                GetPassword());
+            try
+            {
+                RegistrationOutcome outcome = _userRepository.RegisterAccount(
+                    GetUsername(),
+                    GetEmail(),
+                    GetPassword());
 
-            ProcessRegistrationOutcome(outcome);
+                ProcessRegistrationOutcome(outcome);
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                _logger.LogError(dataAccessException, "The account could not be registered.");
+                ShowDatabaseError();
+            }
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)

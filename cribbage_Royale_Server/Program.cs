@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ServiceModel;
 using cribbage_Royale_DataAccess.DataAccess;
 using cribbage_Royale_Server.Hosting;
@@ -19,6 +20,9 @@ namespace CribbageRoyale.Server
         private const string PortInUseMessage =
             "The port is already in use. Close the other instance of the server and try again.";
 
+        private const string StartFailureMessage =
+            "The server could not start. Check the service configuration and try again.";
+
         private const int SessionLifetimeHours = 10;
 
         private static SessionServices _sessionServices;
@@ -37,63 +41,108 @@ namespace CribbageRoyale.Server
         public static void Main()
         {
             ApplicationLogging.Initialize();
+            AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
             StartServices();
+            ApplicationLogging.Shutdown();
+        }
+
+        private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+        {
+            ILogger logger = ApplicationLogging.CreateLogger<Program>();
+            logger.LogCritical(
+                e.ExceptionObject as Exception,
+                "An unhandled exception stopped the server.");
             ApplicationLogging.Shutdown();
         }
 
         private static void StartServices()
         {
             ILogger logger = ApplicationLogging.CreateLogger<Program>();
-            ServiceHost statisticsHost = CreateStatisticsHost();
-            ServiceHost sessionHost = CreateSessionHost();
-            ServiceHost friendListHost = CreateFriendListHost();
-            ServiceHost friendRequestsHost = CreateFriendRequestsHost();
-            ServiceHost friendChatHost = CreateFriendChatHost();
-            ServiceHost matchInvitationHost = CreateMatchInvitationHost();
-            ServiceHost matchPlayHost = CreateMatchPlayHost();
-            ServiceHost playerProfileHost = CreatePlayerProfileHost();
-
-            WatchDisconnections(_sessionServices);
+            List<ServiceHost> hosts = new List<ServiceHost>();
 
             try
             {
-                statisticsHost.Open();
-                sessionHost.Open();
-                friendListHost.Open();
-                friendRequestsHost.Open();
-                friendChatHost.Open();
-                matchInvitationHost.Open();
-                matchPlayHost.Open();
-                playerProfileHost.Open();
+                hosts.AddRange(CreateHosts());
+                WatchDisconnections(_sessionServices);
+                OpenHosts(hosts);
                 logger.LogInformation(
                     "The server started.");
                 Console.WriteLine(ServiceStartedMessage);
                 Console.ReadLine();
-                playerProfileHost.Close();
-                matchPlayHost.Close();
-                matchInvitationHost.Close();
-                friendChatHost.Close();
-                friendRequestsHost.Close();
-                friendListHost.Close();
-                sessionHost.Close();
-                statisticsHost.Close();
+                CloseHosts(hosts);
                 logger.LogInformation(
                     "The server stopped.");
             }
             catch (AddressAlreadyInUseException addressAlreadyInUseException)
             {
                 logger.LogCritical(addressAlreadyInUseException, PortInUseMessage);
-                playerProfileHost.Abort();
-                matchPlayHost.Abort();
-                matchInvitationHost.Abort();
-                friendChatHost.Abort();
-                friendRequestsHost.Abort();
-                friendListHost.Abort();
-                sessionHost.Abort();
-                statisticsHost.Abort();
-                Console.WriteLine(PortInUseMessage);
-                Console.ReadLine();
+                StopAfterFailure(hosts, PortInUseMessage);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                logger.LogCritical(invalidOperationException, StartFailureMessage);
+                StopAfterFailure(hosts, StartFailureMessage);
+            }
+            catch (CommunicationException communicationException)
+            {
+                logger.LogCritical(communicationException, StartFailureMessage);
+                StopAfterFailure(hosts, StartFailureMessage);
+            }
+            catch (TimeoutException timeoutException)
+            {
+                logger.LogCritical(timeoutException, StartFailureMessage);
+                StopAfterFailure(hosts, StartFailureMessage);
+            }
+        }
+
+        private static List<ServiceHost> CreateHosts()
+        {
+            List<ServiceHost> hosts = new List<ServiceHost>();
+            hosts.Add(CreateStatisticsHost());
+            hosts.Add(CreateSessionHost());
+            hosts.Add(CreateFriendListHost());
+            hosts.Add(CreateFriendRequestsHost());
+            hosts.Add(CreateFriendChatHost());
+            hosts.Add(CreateMatchInvitationHost());
+            hosts.Add(CreateMatchPlayHost());
+            hosts.Add(CreatePlayerProfileHost());
+
+            ServiceErrorHandler errorHandler =
+                new ServiceErrorHandler(ApplicationLogging.CreateLogger<ServiceErrorHandler>());
+
+            foreach (ServiceHost host in hosts)
+            {
+                host.Description.Behaviors.Add(errorHandler);
+            }
+
+            return hosts;
+        }
+
+        private static void OpenHosts(List<ServiceHost> hosts)
+        {
+            foreach (ServiceHost host in hosts)
+            {
+                host.Open();
+            }
+        }
+
+        private static void CloseHosts(List<ServiceHost> hosts)
+        {
+            foreach (ServiceHost host in hosts)
+            {
+                host.Close();
+            }
+        }
+
+        private static void StopAfterFailure(List<ServiceHost> hosts, string message)
+        {
+            foreach (ServiceHost host in hosts)
+            {
+                host.Abort();
+            }
+
+            Console.WriteLine(message);
+            Console.ReadLine();
         }
 
         private static ServiceHost CreateStatisticsHost()
@@ -158,12 +207,22 @@ namespace CribbageRoyale.Server
             return host;
         }
 
+        private static ServiceHost CreatePlayerProfileHost()
+        {
+            ServiceHost host = new ServiceHost(typeof(PlayerProfileService));
+            host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerProfileService()));
+
+            return host;
+        }
+
         private static SessionServices CreateSessionServices()
         {
             SessionLifetime sessionLifetime = new SessionLifetime(TimeSpan.FromHours(SessionLifetimeHours));
 
             SessionServices services = new SessionServices();
-            services.Authenticator = new Authenticator(new UserRepository());
+            services.Authenticator = new Authenticator(
+            new UserRepository(),
+            ApplicationLogging.CreateLogger<Authenticator>());
             services.SessionTokens = new SessionTokenStore(new GuestAccountIds(), sessionLifetime);
             services.SessionLifetime = sessionLifetime;
             services.PlayerChannel = new PlayerChannel(ApplicationLogging.CreateLogger<PlayerChannel>());
@@ -238,21 +297,6 @@ namespace CribbageRoyale.Server
 
             return services;
         }
-        private static ServiceHost CreatePlayerProfileHost()
-        {
-            ServiceHost host = new ServiceHost(typeof(PlayerProfileService));
-            host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerProfileService()));
-
-            return host;
-        }
-
-        private static PlayerProfileService CreatePlayerProfileService()
-        {
-            return new PlayerProfileService(
-                new CallerSession(_sessionServices.SessionTokens),
-                new UserRepository(),
-                ApplicationLogging.CreateLogger<PlayerProfileService>());
-        }
 
         private static void WatchDisconnections(SessionServices sessionServices)
         {
@@ -317,6 +361,14 @@ namespace CribbageRoyale.Server
             return new MatchPlayService(
                 _matchPlayServices,
                 ApplicationLogging.CreateLogger<MatchPlayService>());
+        }
+
+        private static PlayerProfileService CreatePlayerProfileService()
+        {
+            return new PlayerProfileService(
+                new CallerSession(_sessionServices.SessionTokens),
+                new UserRepository(),
+                ApplicationLogging.CreateLogger<PlayerProfileService>());
         }
     }
 }

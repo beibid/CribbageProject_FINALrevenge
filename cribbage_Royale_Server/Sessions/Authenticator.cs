@@ -1,15 +1,18 @@
 ﻿using System;
 using cribbage_Royale_DataAccess.DataAccess;
+using Microsoft.Extensions.Logging;
 
 namespace CribbageRoyale.Server.Sessions
 {
     public class Authenticator : IAuthenticator
     {
         private readonly IUserRepository _userRepository;
+        private readonly ILogger _logger;
 
-        public Authenticator(IUserRepository userRepository)
+        public Authenticator(IUserRepository userRepository, ILogger logger)
         {
             _userRepository = userRepository;
+            _logger = logger;
         }
 
         public bool TryVerifyCredentials(string userNameOrEmail, string password, out UserCredentials credentials)
@@ -46,7 +49,7 @@ namespace CribbageRoyale.Server.Sessions
 
         private bool VerifyPassword(UserCredentials credentials, string password)
         {
-            bool verified = IsPasswordCorrect(password, credentials.PasswordHash);
+            bool verified = IsPasswordCorrect(credentials, password);
 
             if (verified)
             {
@@ -60,13 +63,32 @@ namespace CribbageRoyale.Server.Sessions
             return verified;
         }
 
-        private bool IsPasswordCorrect(string password, string storedHash)
+        private bool IsPasswordCorrect(UserCredentials credentials, string password)
         {
             bool isCorrect = false;
 
-            if (!string.IsNullOrWhiteSpace(storedHash))
+            if (!string.IsNullOrEmpty(password) && !string.IsNullOrWhiteSpace(credentials.PasswordHash))
             {
-                isCorrect = BCrypt.Net.BCrypt.Verify(password, storedHash);
+                isCorrect = VerifyHash(credentials, password);
+            }
+
+            return isCorrect;
+        }
+
+        private bool VerifyHash(UserCredentials credentials, string password)
+        {
+            bool isCorrect = false;
+
+            try
+            {
+                isCorrect = BCrypt.Net.BCrypt.Verify(password, credentials.PasswordHash);
+            }
+            catch (BCrypt.Net.SaltParseException saltParseException)
+            {
+                _logger.LogWarning(
+                    saltParseException,
+                    "The stored password hash of account {AccountId} could not be read.",
+                    credentials.AccountId);
             }
 
             return isCorrect;

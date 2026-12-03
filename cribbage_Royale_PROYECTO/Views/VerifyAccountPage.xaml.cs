@@ -2,11 +2,14 @@
 using System.Windows;
 using System.Windows.Controls;
 using cribbage_Royale_DataAccess.DataAccess;
+using cribbage_Royale_DataAccess.Models;
+using cribbage_Royale_PROYECTO.Logging;
 using cribbage_Royale_PROYECTO.Mail;
 using cribbage_Royale_PROYECTO.Models;
-using cribbage_Royale_DataAccess.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
+using CribbageRoyale.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
@@ -15,6 +18,7 @@ namespace cribbage_Royale_PROYECTO.Views
         private readonly UserRepository _userRepository = new UserRepository();
         private readonly VerificationCodeRepository _verificationCodeRepository = new VerificationCodeRepository();
         private readonly VerificationEmailSender _emailSender = new VerificationEmailSender();
+        private readonly ILogger _logger = ApplicationLogging.CreateLogger<VerifyAccountPage>();
         private readonly string _email;
 
         public VerifyAccountPage(string email)
@@ -75,9 +79,6 @@ namespace cribbage_Royale_PROYECTO.Views
                 case CodeValidationOutcome.AccountAlreadyVerified:
                     verificationMessagePanel.ShowInformation(Lang.VerifyAccount_AlreadyVerifiedMessage);
                     break;
-                case CodeValidationOutcome.DatabaseError:
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.VerifyAccount_DatabaseErrorMessage);
-                    break;
                 case CodeValidationOutcome.InvalidCode:
                 default:
                     verificationMessagePanel.ShowError(Lang.VerifyAccount_InvalidCodeMessage);
@@ -87,16 +88,24 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void VerifyCode()
         {
-            CodeValidationOutcome outcome = _verificationCodeRepository.ValidateAccountCode(
-                _email,
-                GetVerificationCode());
+            try
+            {
+                CodeValidationOutcome outcome = _verificationCodeRepository.ValidateAccountCode(
+                    _email,
+                    GetVerificationCode());
 
-            ProcessValidationOutcome(outcome);
+                ProcessValidationOutcome(outcome);
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                _logger.LogError(dataAccessException, "The verification code could not be validated.");
+                MessageDialog.ShowError(Window.GetWindow(this), Lang.VerifyAccount_DatabaseErrorMessage);
+            }
         }
 
         private void ShowResendResult(string code)
         {
-            if (!string.IsNullOrEmpty(code) && _emailSender.SendVerificationCode(_email, code))
+            if (_emailSender.SendVerificationCode(_email, code))
             {
                 verificationMessagePanel.ShowInformation(string.Format(
                     CultureInfo.CurrentCulture,
@@ -123,13 +132,21 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void ResendButton_Click(object sender, RoutedEventArgs e)
         {
-            int userId = _userRepository.GetUserId(_email);
-            string code = _verificationCodeRepository.CreateCode(
-                userId,
-                VerificationCodeRepository.AccountVerificationPurpose,
-                _email);
+            try
+            {
+                int userId = _userRepository.GetUserId(_email);
+                string code = _verificationCodeRepository.CreateCode(
+                    userId,
+                    VerificationCodeRepository.AccountVerificationPurpose,
+                    _email);
 
-            ShowResendResult(code);
+                ShowResendResult(code);
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                _logger.LogError(dataAccessException, "The verification code could not be resent.");
+                verificationMessagePanel.ShowError(Lang.VerifyAccount_ResendFailedMessage);
+            }
         }
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)

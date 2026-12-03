@@ -250,7 +250,7 @@ namespace CribbageRoyale.Rules
 
             if (_phase == MatchPhase.Discarding && IsParticipant(accountId))
             {
-                if (cards != null && cards.Count == CardsToDiscard)
+                if (cards != null && cards.Count == CardsToDiscard && !cards.Contains(null))
                 {
                     isAllowed = !_playersWhoDiscarded.Contains(accountId);
                 }

@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Data.Entity;
 using System.Data.Entity.Core;
-using System.Data.SqlClient;
-using System.Diagnostics;
 using System.Data.Entity.Infrastructure;
+using System.Data.SqlClient;
 using System.Linq;
 using cribbage_Royale_DataAccess.Models;
 using CribbageRoyale.Exceptions;
@@ -12,8 +11,6 @@ namespace cribbage_Royale_DataAccess.DataAccess
 {
     public class UserRepository : IUserRepository
     {
-        private const string VerifiedAccountStatus = "VERIFIED";
-        private const string SuspendedAccountStatus = "SUSPENDED";
         private const int MaximumFailedAttempts = 5;
         private const int LockoutMinutes = 15;
         private const string PendingVerificationStatus = "PENDING_VERIFICATION";
@@ -29,28 +26,8 @@ namespace cribbage_Royale_DataAccess.DataAccess
         private const string ProfileQueryFailureMessage = "The profile could not be queried.";
         private const string ProfileUpdateFailureMessage = "The profile could not be updated.";
         private const string PasswordUpdateFailureMessage = "The password could not be updated.";
-
-        public AuthenticationResult AuthenticateUser(string usernameOrEmail, string password)
-        {
-            AuthenticationResult result;
-
-            try
-            {
-                result = EvaluateCredentials(usernameOrEmail, password);
-            }
-            catch (EntityException entityException)
-            {
-                Trace.WriteLine(entityException.Message);
-                result = BuildFailedResult(AuthenticationOutcome.DatabaseError);
-            }
-            catch (SqlException sqlException)
-            {
-                Trace.WriteLine(sqlException.Message);
-                result = BuildFailedResult(AuthenticationOutcome.DatabaseError);
-            }
-
-            return result;
-        }
+        private const string RegistrationFailureMessage = "The account could not be registered.";
+        private const string AccountIdQueryFailureMessage = "The account id could not be queried.";
 
         public RegistrationOutcome RegisterAccount(string username, string email, string password)
         {
@@ -62,13 +39,15 @@ namespace cribbage_Royale_DataAccess.DataAccess
             }
             catch (EntityException entityException)
             {
-                Trace.WriteLine(entityException.Message);
-                outcome = RegistrationOutcome.DatabaseError;
+                throw new DataAccessException(RegistrationFailureMessage, entityException);
             }
             catch (SqlException sqlException)
             {
-                Trace.WriteLine(sqlException.Message);
-                outcome = RegistrationOutcome.DatabaseError;
+                throw new DataAccessException(RegistrationFailureMessage, sqlException);
+            }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(RegistrationFailureMessage, updateException);
             }
 
             return outcome;
@@ -92,11 +71,11 @@ namespace cribbage_Royale_DataAccess.DataAccess
             }
             catch (EntityException entityException)
             {
-                Trace.WriteLine(entityException.Message);
+                throw new DataAccessException(AccountIdQueryFailureMessage, entityException);
             }
             catch (SqlException sqlException)
             {
-                Trace.WriteLine(sqlException.Message);
+                throw new DataAccessException(AccountIdQueryFailureMessage, sqlException);
             }
 
             return userId;
@@ -147,6 +126,10 @@ namespace cribbage_Royale_DataAccess.DataAccess
             {
                 throw new DataAccessException(FailedAttemptUpdateFailureMessage, sqlException);
             }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(FailedAttemptUpdateFailureMessage, updateException);
+            }
         }
 
         public void RegisterSuccessfulAccess(int accountId)
@@ -170,6 +153,10 @@ namespace cribbage_Royale_DataAccess.DataAccess
             catch (SqlException sqlException)
             {
                 throw new DataAccessException(SuccessfulAccessUpdateFailureMessage, sqlException);
+            }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(SuccessfulAccessUpdateFailureMessage, updateException);
             }
         }
 
@@ -367,70 +354,6 @@ namespace cribbage_Royale_DataAccess.DataAccess
                 record.AvatarImage = profile.avatar_image;
             }
         }
-        private AuthenticationResult EvaluateCredentials(string usernameOrEmail, string password)
-        {
-            AuthenticationResult result;
-
-            using (CribbageEntities context = new CribbageEntities())
-            {
-                account account = context.account.FirstOrDefault(
-                    user => user.username == usernameOrEmail || user.email == usernameOrEmail);
-
-                if (account == null)
-                {
-                    result = BuildFailedResult(AuthenticationOutcome.UserNotFound);
-                }
-                else
-                {
-                    result = EvaluateAccount(context, account, password);
-                }
-            }
-
-            return result;
-        }
-
-        private AuthenticationResult EvaluateAccount(CribbageEntities context, account account, string password)
-        {
-            AuthenticationResult result;
-
-            if (IsAccountLocked(account))
-            {
-                result = BuildLockedResult(account);
-            }
-            else if (!IsPasswordCorrect(password, account.password_hash))
-            {
-                ApplyFailedAttempt(context, account);
-                result = BuildFailedResult(AuthenticationOutcome.InvalidPassword);
-            }
-            else if (account.account_status == SuspendedAccountStatus)
-            {
-                result = BuildAccountResult(account, AuthenticationOutcome.AccountSuspended);
-            }
-            else if (account.account_status != VerifiedAccountStatus)
-            {
-                result = BuildAccountResult(account, AuthenticationOutcome.AccountNotVerified);
-            }
-            else
-            {
-                ApplySuccessfulAccess(context, account);
-                result = BuildAccountResult(account, AuthenticationOutcome.Success);
-            }
-
-            return result;
-        }
-
-        private bool IsAccountLocked(account account)
-        {
-            bool isLocked = false;
-
-            if (account.lockout_ends_at.HasValue
-                && account.lockout_ends_at.Value > DateTime.Now)
-            {
-                isLocked = true;
-            }
-
-            return isLocked;
-        }
 
         private bool IsPasswordCorrect(string password, string storedHash)
         {
@@ -462,43 +385,6 @@ namespace cribbage_Royale_DataAccess.DataAccess
             account.failed_attempts = 0;
             account.lockout_ends_at = null;
             context.SaveChanges();
-        }
-
-        private int CalculateRemainingLockoutMinutes(account account)
-        {
-            TimeSpan remainingTime = account.lockout_ends_at.Value - DateTime.Now;
-
-            return (int)Math.Ceiling(remainingTime.TotalMinutes);
-        }
-
-        private AuthenticationResult BuildFailedResult(AuthenticationOutcome outcome)
-        {
-            return new AuthenticationResult
-            {
-                Outcome = outcome,
-                Username = string.Empty,
-                Email = string.Empty,
-                LockoutRemainingMinutes = 0
-            };
-        }
-
-        private AuthenticationResult BuildAccountResult(account account, AuthenticationOutcome outcome)
-        {
-            return new AuthenticationResult
-            {
-                Outcome = outcome,
-                Username = account.username,
-                Email = account.email,
-                LockoutRemainingMinutes = 0
-            };
-        }
-
-        private AuthenticationResult BuildLockedResult(account account)
-        {
-            AuthenticationResult result = BuildAccountResult(account, AuthenticationOutcome.AccountLocked);
-            result.LockoutRemainingMinutes = CalculateRemainingLockoutMinutes(account);
-
-            return result;
         }
 
         private RegistrationOutcome CreateAccount(string username, string email, string password)
