@@ -1146,12 +1146,6 @@
 	<data name="RecoverPassword_InvalidEmailMessage" xml:space="preserve">
     <value>El correo electrónico no tiene un formato válido. Verifique la información</value>
   </data>
-	<data name="RecoverPassword_TooManyRequestsMessage" xml:space="preserve">
-    <value>Ha solicitado demasiados códigos. Espere unos minutos antes de volver a intentarlo</value>
-  </data>
-	<data name="RecoverPassword_EmailNotSentMessage" xml:space="preserve">
-    <value>No pudimos enviar el correo en este momento. Intente reenviarlo en unos minutos</value>
-  </data>
 	<data name="RecoverPassword_CancelConfirmationMessage" xml:space="preserve">
     <value>¿Seguro que desea cancelar la recuperación?</value>
   </data>
@@ -1197,14 +1191,8 @@
 	<data name="ResetPassword_PasswordsDoNotMatchMessage" xml:space="preserve">
     <value>Las contraseñas no coinciden</value>
   </data>
-	<data name="ResetPassword_SamePasswordMessage" xml:space="preserve">
-    <value>La nueva contraseña debe ser distinta de la anterior</value>
-  </data>
 	<data name="ResetPassword_CodeResentMessage" xml:space="preserve">
     <value>Enviamos un nuevo código. Revise también su carpeta de correo no deseado</value>
-  </data>
-	<data name="ResetPassword_EmailNotSentMessage" xml:space="preserve">
-    <value>No pudimos enviar el correo en este momento. Intente reenviarlo en unos minutos</value>
   </data>
 	<data name="ResetPassword_SuccessMessage" xml:space="preserve">
     <value>Contraseña restablecida exitosamente</value>

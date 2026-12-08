@@ -1,7 +1,10 @@
 ﻿using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
@@ -10,9 +13,12 @@ namespace cribbage_Royale_PROYECTO.Views
     {
         private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
 
+        private readonly AccountRegistrationClient _registrationClient;
+
         public RecoverPasswordPage()
         {
             InitializeComponent();
+            _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             emailTextBox.Focus();
         }
 
@@ -41,7 +47,26 @@ namespace cribbage_Royale_PROYECTO.Views
             NavigationService.Navigate(new Login());
         }
 
-        private void SendCodeButton_Click(object sender, RoutedEventArgs e)
+        private async Task RequestPasswordResetAsync()
+        {
+            sendCodeButton.IsEnabled = false;
+            RegistrationResult result = await _registrationClient.RequestPasswordResetAsync(
+                GetEmail(),
+                LanguageManager.CurrentCultureCode);
+            sendCodeButton.IsEnabled = true;
+
+            if (result.Succeeded)
+            {
+                recoverMessagePanel.HidePanel();
+                ShowResetPasswordPage();
+            }
+            else
+            {
+                recoverMessagePanel.ShowError(RegistrationMessages.Resolve(result));
+            }
+        }
+
+        private async void SendCodeButton_Click(object sender, RoutedEventArgs e)
         {
             if (IsEmailEmpty())
             {
@@ -53,8 +78,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                recoverMessagePanel.HidePanel();
-                ShowResetPasswordPage();
+                await RequestPasswordResetAsync();
             }
         }
 

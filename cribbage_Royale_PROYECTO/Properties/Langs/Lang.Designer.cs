@@ -3427,15 +3427,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a We could not send the email at this time. Try resending it in a few minutes.
-        /// </summary>
-        public static string RecoverPassword_EmailNotSentMessage {
-            get {
-                return ResourceManager.GetString("RecoverPassword_EmailNotSentMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Please enter your email.
         /// </summary>
         public static string RecoverPassword_EmptyEmailMessage {
@@ -3477,15 +3468,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string RecoverPassword_Title {
             get {
                 return ResourceManager.GetString("RecoverPassword_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a You have requested too many codes. Wait a few minutes before trying again.
-        /// </summary>
-        public static string RecoverPassword_TooManyRequestsMessage {
-            get {
-                return ResourceManager.GetString("RecoverPassword_TooManyRequestsMessage", resourceCulture);
             }
         }
         
@@ -3850,15 +3832,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a We could not send the email at this time. Try resending it in a few minutes.
-        /// </summary>
-        public static string ResetPassword_EmailNotSentMessage {
-            get {
-                return ResourceManager.GetString("ResetPassword_EmailNotSentMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Please fill in all the fields.
         /// </summary>
         public static string ResetPassword_EmptyFieldsMessage {
@@ -3927,15 +3900,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string ResetPassword_ResetButton {
             get {
                 return ResourceManager.GetString("ResetPassword_ResetButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The new password must be different from the previous one.
-        /// </summary>
-        public static string ResetPassword_SamePasswordMessage {
-            get {
-                return ResourceManager.GetString("ResetPassword_SamePasswordMessage", resourceCulture);
             }
         }
         

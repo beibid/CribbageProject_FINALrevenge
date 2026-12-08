@@ -1,21 +1,28 @@
-﻿using System.Globalization;
-using System.Linq;
+﻿using System;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using CribbageRoyale.Contracts.FaultContracts;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class ResetPasswordPage : Page
     {
-        private const int MinimumPasswordLength = 8;
+        private const string PasswordPattern = @"^(?=.*[A-Za-z])(?=.*\d).{8,64}$";
 
+        private readonly AccountRegistrationClient _registrationClient;
         private readonly string _email;
 
         public ResetPasswordPage(string email)
         {
             InitializeComponent();
+            _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             _email = email;
             ShowEmail();
             verificationCodeTextBox.Focus();
@@ -60,22 +67,12 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private bool IsPasswordFormatValid()
         {
-            string newPassword = GetNewPassword();
-            bool isValid = false;
-
-            if (newPassword.Length >= MinimumPasswordLength
-                && newPassword.Any(char.IsLetter)
-                && newPassword.Any(char.IsDigit))
-            {
-                isValid = true;
-            }
-
-            return isValid;
+            return Regex.IsMatch(GetNewPassword(), PasswordPattern);
         }
 
         private bool DoPasswordsMatch()
         {
-            return string.Equals(GetNewPassword(), GetConfirmedPassword(), System.StringComparison.Ordinal);
+            return string.Equals(GetNewPassword(), GetConfirmedPassword(), StringComparison.Ordinal);
         }
 
         private void ClearPasswordFields()
@@ -97,7 +94,58 @@ namespace cribbage_Royale_PROYECTO.Views
             ReturnToLogin();
         }
 
-        private void ResetButton_Click(object sender, RoutedEventArgs e)
+        private string ResolveResetFailureMessage(RegistrationResult result)
+        {
+            string message = RegistrationMessages.Resolve(result);
+
+            if (result.Failure == RegistrationFailure.InvalidCode)
+            {
+                message = Lang.ResetPassword_InvalidCodeMessage;
+            }
+            else if (result.Failure == RegistrationFailure.ExpiredCode)
+            {
+                message = Lang.ResetPassword_ExpiredCodeMessage;
+            }
+            else if (result.Failure == RegistrationFailure.InvalidPassword)
+            {
+                message = Lang.ResetPassword_InvalidPasswordMessage;
+            }
+
+            return message;
+        }
+
+        private async Task ResetPasswordAsync()
+        {
+            resetButton.IsEnabled = false;
+            RegistrationResult result = await _registrationClient.ResetPasswordAsync(
+                _email,
+                GetVerificationCode(),
+                GetNewPassword());
+            resetButton.IsEnabled = true;
+
+            if (result.Succeeded)
+            {
+                CompletePasswordReset();
+            }
+            else
+            {
+                resetMessagePanel.ShowError(ResolveResetFailureMessage(result));
+            }
+        }
+
+        private void ShowResendResult(RegistrationResult result)
+        {
+            if (result.Succeeded)
+            {
+                resetMessagePanel.ShowInformation(Lang.ResetPassword_CodeResentMessage);
+            }
+            else
+            {
+                resetMessagePanel.ShowError(RegistrationMessages.Resolve(result));
+            }
+        }
+
+        private async void ResetButton_Click(object sender, RoutedEventArgs e)
         {
             if (AreFieldsEmpty())
             {
@@ -114,13 +162,19 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                CompletePasswordReset();
+                await ResetPasswordAsync();
             }
         }
 
-        private void ResendCodeButton_Click(object sender, RoutedEventArgs e)
+        private async void ResendCodeButton_Click(object sender, RoutedEventArgs e)
         {
-            resetMessagePanel.ShowInformation(Lang.ResetPassword_CodeResentMessage);
+            resendCodeButton.IsEnabled = false;
+            RegistrationResult result = await _registrationClient.RequestPasswordResetAsync(
+                _email,
+                LanguageManager.CurrentCultureCode);
+            resendCodeButton.IsEnabled = true;
+
+            ShowResendResult(result);
         }
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)

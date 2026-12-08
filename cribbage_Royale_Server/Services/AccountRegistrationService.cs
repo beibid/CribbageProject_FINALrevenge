@@ -105,6 +105,66 @@ namespace CribbageRoyale.Server.Services
             return wasSent;
         }
 
+        public void RequestPasswordReset(string email, string languageCode)
+        {
+            EnsureEmailIsValid(email);
+
+            try
+            {
+                int accountId = _userRepository.GetUserId(email);
+
+                if (_userRepository.GetAccountStatus(accountId) == AccountStatus.Verified)
+                {
+                    SendPasswordResetCode(accountId, email, languageCode);
+                }
+                else
+                {
+                    _logger.LogInformation("A password reset was requested for an email without a verified account.");
+                }
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                throw BuildServiceFault(
+                    dataAccessException,
+                    "The password reset code could not be created. CorrelationId: {CorrelationId}.");
+            }
+        }
+
+        public void ResetPassword(string email, string code, string newPassword)
+        {
+            EnsureEmailIsValid(email);
+            EnsureMatches(code, CodePattern, RegistrationFailure.InvalidCode);
+            EnsureMatches(newPassword, PasswordPattern, RegistrationFailure.InvalidPassword);
+
+            try
+            {
+                EnsureCodeWasAccepted(_codeRepository.ResetPassword(email, code, newPassword));
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                throw BuildServiceFault(
+                    dataAccessException,
+                    "The password could not be reset. CorrelationId: {CorrelationId}.");
+            }
+
+            _logger.LogInformation("A password was reset with a password reset code.");
+        }
+
+        private void SendPasswordResetCode(int accountId, string email, string languageCode)
+        {
+            string code = _codeRepository.CreateCode(
+                accountId,
+                VerificationCodeRepository.PasswordResetPurpose,
+                email);
+
+            if (!_emailSender.SendPasswordResetCode(email, code, languageCode))
+            {
+                _logger.LogWarning(
+                    "The password reset email could not be sent. AccountId: {AccountId}.",
+                    accountId);
+            }
+        }
+
         private bool SendNewCode(int accountId, string email, string languageCode)
         {
             string code = _codeRepository.CreateCode(

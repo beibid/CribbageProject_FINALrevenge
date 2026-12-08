@@ -25,6 +25,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
         private const string HashByteSeparator = "-";
         private const string CodeCreationFailureMessage = "The verification code could not be saved.";
         private const string CodeValidationFailureMessage = "The verification code could not be validated.";
+        private const string PasswordResetFailureMessage = "The password could not be reset.";
 
         public string CreateCode(int userId, string purpose, string email)
         {
@@ -74,12 +75,41 @@ namespace cribbage_Royale_DataAccess.DataAccess
             return outcome;
         }
 
+        public CodeValidationOutcome ResetPassword(string email, string code, string newPassword)
+        {
+            CodeValidationOutcome outcome;
+
+            try
+            {
+                outcome = EvaluatePasswordReset(email, code, newPassword);
+            }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(PasswordResetFailureMessage, updateException);
+            }
+            catch (EntityException entityException)
+            {
+                throw new DataAccessException(PasswordResetFailureMessage, entityException);
+            }
+            catch (SqlException sqlException)
+            {
+                throw new DataAccessException(PasswordResetFailureMessage, sqlException);
+            }
+
+            return outcome;
+        }
+
         private string SaveCode(int userId, string purpose, string email)
         {
             string code = GenerateCode();
 
             using (CribbageEntities context = new CribbageEntities())
             {
+                if (purpose == PasswordResetPurpose)
+                {
+                    DiscardUnusedCodes(context, userId, purpose);
+                }
+
                 verification_code verificationCode = new verification_code
                 {
                     account_id = userId,
@@ -95,6 +125,20 @@ namespace cribbage_Royale_DataAccess.DataAccess
             }
 
             return code;
+        }
+
+        private void DiscardUnusedCodes(CribbageEntities context, int userId, string purpose)
+        {
+            DateTime discardedAt = DateTime.Now;
+            IQueryable<verification_code> unusedCodes = context.verification_code
+                .Where(item => item.account_id == userId
+                    && item.code_type == purpose
+                    && item.used_at == null);
+
+            foreach (verification_code unusedCode in unusedCodes)
+            {
+                unusedCode.used_at = discardedAt;
+            }
         }
 
         private CodeValidationOutcome EvaluateAccount(string email, string code)
@@ -130,15 +174,8 @@ namespace cribbage_Royale_DataAccess.DataAccess
             CribbageEntities context, account account, string code)
         {
             CodeValidationOutcome outcome;
-            string hashedCode = ComputeHash(code);
-
-            verification_code storedCode = context.verification_code
-                .Where(item => item.account_id == account.account_id
-                    && item.code_type == AccountVerificationPurpose
-                    && item.code_value == hashedCode
-                    && item.used_at == null)
-                .OrderByDescending(item => item.created_at)
-                .FirstOrDefault();
+            verification_code storedCode = FindUnusedCode(
+                context, account.account_id, AccountVerificationPurpose, code);
 
             if (storedCode == null)
             {
@@ -163,6 +200,71 @@ namespace cribbage_Royale_DataAccess.DataAccess
             storedCode.used_at = DateTime.Now;
             account.account_status = AccountStatus.Verified;
             context.SaveChanges();
+        }
+
+        private CodeValidationOutcome EvaluatePasswordReset(string email, string code, string newPassword)
+        {
+            CodeValidationOutcome outcome = CodeValidationOutcome.InvalidCode;
+
+            using (CribbageEntities context = new CribbageEntities())
+            {
+                account account = context.account.FirstOrDefault(user => user.email == email);
+
+                if (account != null && account.account_status == AccountStatus.Verified)
+                {
+                    outcome = EvaluateResetCode(context, account, code, newPassword);
+                }
+            }
+
+            return outcome;
+        }
+
+        private CodeValidationOutcome EvaluateResetCode(
+            CribbageEntities context, account account, string code, string newPassword)
+        {
+            CodeValidationOutcome outcome;
+            verification_code storedCode = FindUnusedCode(
+                context, account.account_id, PasswordResetPurpose, code);
+
+            if (storedCode == null)
+            {
+                outcome = CodeValidationOutcome.InvalidCode;
+            }
+            else if (storedCode.expires_at < DateTime.Now)
+            {
+                outcome = CodeValidationOutcome.ExpiredCode;
+            }
+            else
+            {
+                ApplyPasswordReset(context, account, storedCode, newPassword);
+                outcome = CodeValidationOutcome.Valid;
+            }
+
+            return outcome;
+        }
+
+        private void ApplyPasswordReset(
+            CribbageEntities context, account account, verification_code storedCode, string newPassword)
+        {
+            storedCode.used_at = DateTime.Now;
+            account.password_hash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            account.failed_attempts = 0;
+            account.lockout_ends_at = null;
+            context.SaveChanges();
+        }
+
+        private verification_code FindUnusedCode(
+            CribbageEntities context, int accountId, string purpose, string code)
+        {
+            string hashedCode = ComputeHash(code);
+
+            return context.verification_code
+                .Where(item => item.account_id == accountId
+                    && item.code_type == purpose
+                    && item.code_value == hashedCode
+                    && item.used_at == null)
+                .OrderByDescending(item => item.created_at)
+                .FirstOrDefault();
         }
 
         private string GenerateCode()

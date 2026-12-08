@@ -61,5 +61,41 @@ namespace CribbageRoyale.Contracts.ServiceContracts
         [FaultContract(typeof(RegistrationFault))]
         [FaultContract(typeof(ServiceFault))]
         bool ResendVerificationCode(string email, string languageCode);
+
+        /// <summary>
+        /// Sends a password reset code to the email if it belongs to a verified account. The operation
+        /// ends the same way whether or not a verified account uses the email, and also when the email
+        /// could not be sent, so the caller cannot learn which emails are registered. Creating a new code
+        /// discards the unused password reset codes of the account.
+        /// </summary>
+        /// <param name="email">Email of the account.</param>
+        /// <param name="languageCode">Culture code of the email language, such as es-MX or en-US. Any
+        /// other value uses English.</param>
+        /// <exception cref="FaultException{RegistrationFault}">The email is invalid.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not create the
+        /// code.</exception>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(ServiceFault))]
+        void RequestPasswordReset(string email, string languageCode);
+
+        /// <summary>
+        /// Replaces the password of the verified account that uses the email, using a password reset
+        /// code sent to it. The code is marked as used and the failed sign in attempts and the lockout of
+        /// the account are cleared.
+        /// </summary>
+        /// <param name="email">Email of the account.</param>
+        /// <param name="code">Six digit password reset code.</param>
+        /// <param name="newPassword">New password of 8 to 64 characters with at least one letter and one
+        /// digit.</param>
+        /// <exception cref="FaultException{RegistrationFault}">The email, the code or the password is
+        /// invalid, or the code expired. An email without a verified account is reported as an invalid
+        /// code.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not reset the
+        /// password.</exception>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(ServiceFault))]
+        void ResetPassword(string email, string code, string newPassword);
     }
 }

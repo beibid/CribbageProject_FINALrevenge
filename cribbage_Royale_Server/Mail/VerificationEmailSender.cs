@@ -13,14 +13,22 @@ namespace CribbageRoyale.Server.Mail
 
         public bool SendVerificationCode(string recipient, string code, string languageCode)
         {
-            CultureInfo culture = ResolveCulture(languageCode);
-            string subject = MailLang.ResourceManager.GetString(nameof(MailLang.VerificationSubject), culture);
-            string body = string.Format(
-                culture,
-                MailLang.ResourceManager.GetString(nameof(MailLang.VerificationBodyFormat), culture),
-                code);
+            return SendCode(
+                recipient,
+                code,
+                languageCode,
+                nameof(MailLang.VerificationSubject),
+                nameof(MailLang.VerificationBodyFormat));
+        }
 
-            return SendMessage(recipient, subject, body);
+        public bool SendPasswordResetCode(string recipient, string code, string languageCode)
+        {
+            return SendCode(
+                recipient,
+                code,
+                languageCode,
+                nameof(MailLang.PasswordResetSubject),
+                nameof(MailLang.PasswordResetBodyFormat));
         }
 
         public static CultureInfo ResolveCulture(string languageCode)
@@ -33,6 +41,19 @@ namespace CribbageRoyale.Server.Mail
             }
 
             return culture;
+        }
+
+        private bool SendCode(
+            string recipient, string code, string languageCode, string subjectKey, string bodyFormatKey)
+        {
+            CultureInfo culture = ResolveCulture(languageCode);
+            string subject = MailLang.ResourceManager.GetString(subjectKey, culture);
+            string body = string.Format(
+                culture,
+                MailLang.ResourceManager.GetString(bodyFormatKey, culture),
+                code);
+
+            return SendMessage(recipient, subject, body);
         }
     }
 }

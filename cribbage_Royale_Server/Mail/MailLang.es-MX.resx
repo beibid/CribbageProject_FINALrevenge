@@ -129,4 +129,16 @@ Ingréselo en la aplicación para activar su cuenta. El código vence en 24 hora
 
 Si usted no creó esta cuenta, ignore este mensaje.</value>
   </data>
+  <data name="PasswordResetSubject" xml:space="preserve">
+    <value>Código para restablecer la contraseña - Cribbage Royale</value>
+  </data>
+  <data name="PasswordResetBodyFormat" xml:space="preserve">
+    <value>Recibimos una solicitud para restablecer la contraseña de su cuenta de Cribbage Royale.
+
+Su código para restablecer la contraseña es: {0}
+
+Ingréselo en la aplicación para elegir una nueva contraseña. El código vence en 24 horas.
+
+Si usted no solicitó este cambio, ignore este mensaje. Su contraseña no cambiará.</value>
+  </data>
 </root>

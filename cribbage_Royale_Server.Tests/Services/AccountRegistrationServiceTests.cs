@@ -21,6 +21,7 @@ namespace CribbageRoyale.Server.Tests.Services
         private const string Email = "player@example.com";
         private const string Password = "secret123";
         private const string Code = "123456";
+        private const string NewPassword = "newSecret456";
         private const string LanguageCode = "es-MX";
         private const string SpanishCultureName = "es-MX";
         private const string EnglishLanguageCode = "en-US";
@@ -211,6 +212,164 @@ namespace CribbageRoyale.Server.Tests.Services
 
             Assert.IsTrue(wasSent);
             _emailSenderMock.Verify(sender => sender.SendVerificationCode(Email, Code, LanguageCode), Times.Once);
+        }
+
+        [TestMethod]
+        public void RequestPasswordReset_InvalidEmail_RejectsWithoutQueryingRepository()
+        {
+            FaultException<RegistrationFault> fault = Assert.ThrowsException<FaultException<RegistrationFault>>(
+                () => _service.RequestPasswordReset("not-an-email", LanguageCode));
+
+            Assert.AreEqual(RegistrationFailure.InvalidEmail, fault.Detail.Reason);
+            _userRepositoryMock.Verify(repository => repository.GetUserId(It.IsAny<string>()), Times.Never);
+        }
+
+        [TestMethod]
+        public void RequestPasswordReset_VerifiedAccount_SendsPasswordResetCode()
+        {
+            _userRepositoryMock.Setup(repository => repository.GetAccountStatus(AccountId)).Returns(AccountStatus.Verified);
+            _codeRepositoryMock
+                .Setup(repository => repository.CreateCode(AccountId, VerificationCodeRepository.PasswordResetPurpose, Email))
+                .Returns(Code);
+            _emailSenderMock.Setup(sender => sender.SendPasswordResetCode(Email, Code, LanguageCode)).Returns(true);
+
+            _service.RequestPasswordReset(Email, LanguageCode);
+
+            _emailSenderMock.Verify(sender => sender.SendPasswordResetCode(Email, Code, LanguageCode), Times.Once);
+        }
+
+        [TestMethod]
+        public void RequestPasswordReset_UnknownEmail_EndsWithoutCreatingCode()
+        {
+            _userRepositoryMock.Setup(repository => repository.GetUserId(Email)).Returns(UnknownAccountId);
+            _userRepositoryMock.Setup(repository => repository.GetAccountStatus(UnknownAccountId)).Returns(string.Empty);
+
+            _service.RequestPasswordReset(Email, LanguageCode);
+
+            _codeRepositoryMock.Verify(
+                repository => repository.CreateCode(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()),
+                Times.Never);
+            _emailSenderMock.Verify(
+                sender => sender.SendPasswordResetCode(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()),
+                Times.Never);
+        }
+
+        [DataTestMethod]
+        [DataRow(AccountStatus.PendingVerification)]
+        [DataRow(AccountStatus.Suspended)]
+        [DataRow(AccountStatus.Deleted)]
+        public void RequestPasswordReset_AccountNotVerified_EndsWithoutCreatingCode(string status)
+        {
+            _userRepositoryMock.Setup(repository => repository.GetAccountStatus(AccountId)).Returns(status);
+
+            _service.RequestPasswordReset(Email, LanguageCode);
+
+            _codeRepositoryMock.Verify(
+                repository => repository.CreateCode(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()),
+                Times.Never);
+            _emailSenderMock.Verify(
+                sender => sender.SendPasswordResetCode(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()),
+                Times.Never);
+        }
+
+        [TestMethod]
+        public void RequestPasswordReset_EmailNotDelivered_EndsWithoutFault()
+        {
+            _userRepositoryMock.Setup(repository => repository.GetAccountStatus(AccountId)).Returns(AccountStatus.Verified);
+            _codeRepositoryMock
+                .Setup(repository => repository.CreateCode(AccountId, VerificationCodeRepository.PasswordResetPurpose, Email))
+                .Returns(Code);
+            _emailSenderMock.Setup(sender => sender.SendPasswordResetCode(Email, Code, LanguageCode)).Returns(false);
+
+            _service.RequestPasswordReset(Email, LanguageCode);
+
+            _emailSenderMock.Verify(sender => sender.SendPasswordResetCode(Email, Code, LanguageCode), Times.Once);
+        }
+
+        [TestMethod]
+        public void RequestPasswordReset_DatabaseFailure_ThrowsServiceFault()
+        {
+            _userRepositoryMock.Setup(repository => repository.GetUserId(Email)).Throws(new DataAccessException());
+
+            FaultException<ServiceFault> fault = Assert.ThrowsException<FaultException<ServiceFault>>(
+                () => _service.RequestPasswordReset(Email, LanguageCode));
+
+            Assert.AreEqual(ServiceFaultCode.DataAccessFailure, fault.Detail.Code);
+        }
+
+        [TestMethod]
+        public void ResetPassword_PasswordWithoutDigits_RejectsWithoutResetting()
+        {
+            FaultException<RegistrationFault> fault = Assert.ThrowsException<FaultException<RegistrationFault>>(
+                () => _service.ResetPassword(Email, Code, "onlyletters"));
+
+            Assert.AreEqual(RegistrationFailure.InvalidPassword, fault.Detail.Reason);
+            _codeRepositoryMock.Verify(
+                repository => repository.ResetPassword(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()),
+                Times.Never);
+        }
+
+        [TestMethod]
+        public void ResetPassword_MalformedCode_RejectsWithoutResetting()
+        {
+            FaultException<RegistrationFault> fault = Assert.ThrowsException<FaultException<RegistrationFault>>(
+                () => _service.ResetPassword(Email, "12ab", NewPassword));
+
+            Assert.AreEqual(RegistrationFailure.InvalidCode, fault.Detail.Reason);
+            _codeRepositoryMock.Verify(
+                repository => repository.ResetPassword(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()),
+                Times.Never);
+        }
+
+        [TestMethod]
+        public void ResetPassword_InvalidCode_RejectsWithInvalidCode()
+        {
+            _codeRepositoryMock
+                .Setup(repository => repository.ResetPassword(Email, Code, NewPassword))
+                .Returns(CodeValidationOutcome.InvalidCode);
+
+            FaultException<RegistrationFault> fault = Assert.ThrowsException<FaultException<RegistrationFault>>(
+                () => _service.ResetPassword(Email, Code, NewPassword));
+
+            Assert.AreEqual(RegistrationFailure.InvalidCode, fault.Detail.Reason);
+        }
+
+        [TestMethod]
+        public void ResetPassword_ExpiredCode_RejectsWithExpiredCode()
+        {
+            _codeRepositoryMock
+                .Setup(repository => repository.ResetPassword(Email, Code, NewPassword))
+                .Returns(CodeValidationOutcome.ExpiredCode);
+
+            FaultException<RegistrationFault> fault = Assert.ThrowsException<FaultException<RegistrationFault>>(
+                () => _service.ResetPassword(Email, Code, NewPassword));
+
+            Assert.AreEqual(RegistrationFailure.ExpiredCode, fault.Detail.Reason);
+        }
+
+        [TestMethod]
+        public void ResetPassword_ValidCode_ResetsPassword()
+        {
+            _codeRepositoryMock
+                .Setup(repository => repository.ResetPassword(Email, Code, NewPassword))
+                .Returns(CodeValidationOutcome.Valid);
+
+            _service.ResetPassword(Email, Code, NewPassword);
+
+            _codeRepositoryMock.Verify(repository => repository.ResetPassword(Email, Code, NewPassword), Times.Once);
+        }
+
+        [TestMethod]
+        public void ResetPassword_DatabaseFailure_ThrowsServiceFault()
+        {
+            _codeRepositoryMock
+                .Setup(repository => repository.ResetPassword(Email, Code, NewPassword))
+                .Throws(new DataAccessException());
+
+            FaultException<ServiceFault> fault = Assert.ThrowsException<FaultException<ServiceFault>>(
+                () => _service.ResetPassword(Email, Code, NewPassword));
+
+            Assert.AreEqual(ServiceFaultCode.DataAccessFailure, fault.Detail.Code);
         }
 
         [TestMethod]

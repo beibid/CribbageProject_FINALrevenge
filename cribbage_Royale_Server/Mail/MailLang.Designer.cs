@@ -56,6 +56,24 @@ namespace CribbageRoyale.Server.Mail {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to We received a request to reset the password of your Cribbage Royale account. Your password reset code is: {0}.
+        /// </summary>
+        public static string PasswordResetBodyFormat {
+            get {
+                return ResourceManager.GetString("PasswordResetBodyFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password reset code - Cribbage Royale.
+        /// </summary>
+        public static string PasswordResetSubject {
+            get {
+                return ResourceManager.GetString("PasswordResetSubject", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Welcome to Cribbage Royale. Your verification code is: {0}.
         /// </summary>
         public static string VerificationBodyFormat {
