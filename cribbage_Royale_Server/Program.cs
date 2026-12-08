@@ -106,6 +106,7 @@ namespace CribbageRoyale.Server
             hosts.Add(CreateMatchInvitationHost());
             hosts.Add(CreateMatchPlayHost());
             hosts.Add(CreatePlayerProfileHost());
+            hosts.Add(CreatePlayerReportHost());
 
             ServiceErrorHandler errorHandler =
                 new ServiceErrorHandler(ApplicationLogging.CreateLogger<ServiceErrorHandler>());
@@ -211,6 +212,14 @@ namespace CribbageRoyale.Server
         {
             ServiceHost host = new ServiceHost(typeof(PlayerProfileService));
             host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerProfileService()));
+
+            return host;
+        }
+
+        private static ServiceHost CreatePlayerReportHost()
+        {
+            ServiceHost host = new ServiceHost(typeof(PlayerReportService));
+            host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerReportService()));
 
             return host;
         }
@@ -370,6 +379,15 @@ namespace CribbageRoyale.Server
                 new UserRepository(),
                 new PlayerProfileRepository(),
                 ApplicationLogging.CreateLogger<PlayerProfileService>());
+        }
+
+        private static PlayerReportService CreatePlayerReportService()
+        {
+            return new PlayerReportService(
+                new CallerSession(_sessionServices.SessionTokens),
+                new ReportRepository(),
+                new PlayerProfileRepository(),
+                ApplicationLogging.CreateLogger<PlayerReportService>());
         }
     }
 }

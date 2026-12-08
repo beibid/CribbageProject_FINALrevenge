@@ -3703,6 +3703,33 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a The comment cannot be longer than 500 characters..
+        /// </summary>
+        public static string ReportPlayer_CommentTooLongMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_CommentTooLongMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The report could not be sent. Try again later..
+        /// </summary>
+        public static string ReportPlayer_ErrorMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a This player cannot be reported..
+        /// </summary>
+        public static string ReportPlayer_PlayerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_PlayerUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Sospecha de trampa.
         /// </summary>
         public static string ReportPlayer_ReasonCheating {

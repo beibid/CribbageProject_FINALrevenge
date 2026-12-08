@@ -270,7 +270,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void ReportButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ReportPlayerPage(_targetAccountId, displayNameTextBlock.Text, null));
+            NavigationService.Navigate(new ReportPlayerPage(_targetAccountId, displayNameTextBlock.Text));
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

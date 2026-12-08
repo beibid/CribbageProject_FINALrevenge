@@ -1,11 +1,15 @@
 ﻿using cribbage_Royale_DataAccess.DataAccess;
+using CribbageRoyale.Contracts.DataContracts;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
-using cribbage_Royale_DataAccess.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Session;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -13,95 +17,112 @@ namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class ReportPlayerPage : Page
     {
-        private readonly ReportRepository _reportRepository;
+        private readonly PlayerReportClient _reportClient;
         private readonly BlockRepository _blockRepository;
         private readonly UserRepository _userRepository;
-        private readonly int _reporterAccountId;
         private readonly int _reportedAccountId;
-        private readonly int? _matchId;
 
-        public ReportPlayerPage(int reportedAccountId, string reportedDisplayName, int? matchId)
+        public ReportPlayerPage(int reportedAccountId, string reportedDisplayName)
         {
             InitializeComponent();
-            _reportRepository = new ReportRepository();
+            _reportClient = ((App)Application.Current).PlayerReportClient;
             _blockRepository = new BlockRepository();
             _userRepository = new UserRepository();
-            _reporterAccountId = _userRepository.GetUserId(CurrentSession.Username);
             _reportedAccountId = reportedAccountId;
-            _matchId = matchId;
             reportedUsernameTextBlock.Text = string.Format(Lang.ReportPlayer_ReportedUsernameFormat, reportedDisplayName);
-            reasonComboBox.ItemsSource = BuildReasonOptions();
+            reasonComboBox.ItemsSource = BuildReasonItems();
         }
 
-        private List<ReportReasonOption> BuildReasonOptions()
+        private List<ReportReasonItem> BuildReasonItems()
         {
-            List<ReportReasonOption> options = new List<ReportReasonOption>();
-            options.Add(new ReportReasonOption { DisplayText = Lang.ReportPlayer_ReasonMisconduct, ReasonCode = ReportReason.Misconduct });
-            options.Add(new ReportReasonOption { DisplayText = Lang.ReportPlayer_ReasonCheating, ReasonCode = ReportReason.Cheating });
-            options.Add(new ReportReasonOption { DisplayText = Lang.ReportPlayer_ReasonOffensiveName, ReasonCode = ReportReason.OffensiveName });
-            return options;
+            List<ReportReasonItem> items = new List<ReportReasonItem>();
+            items.Add(new ReportReasonItem { DisplayText = Lang.ReportPlayer_ReasonMisconduct, Reason = ReportReasonKind.Misconduct });
+            items.Add(new ReportReasonItem { DisplayText = Lang.ReportPlayer_ReasonCheating, Reason = ReportReasonKind.Cheating });
+            items.Add(new ReportReasonItem { DisplayText = Lang.ReportPlayer_ReasonOffensiveName, Reason = ReportReasonKind.OffensiveName });
+            return items;
         }
 
-        private void SubmitReportButton_Click(object sender, RoutedEventArgs e)
+        private async void SubmitReportButton_Click(object sender, RoutedEventArgs e)
         {
-            SubmitReport(false);
+            await SubmitReportAsync(false);
         }
 
-        private void SubmitAndBlockButton_Click(object sender, RoutedEventArgs e)
+        private async void SubmitAndBlockButton_Click(object sender, RoutedEventArgs e)
         {
-            SubmitReport(true);
+            await SubmitReportAsync(true);
         }
 
-        private void SubmitReport(bool alsoBlock)
+        private async Task SubmitReportAsync(bool alsoBlock)
         {
             messagePanel.HidePanel();
-            ReportReasonOption selectedReason = (ReportReasonOption)reasonComboBox.SelectedItem;
+            ReportReasonItem selectedReason = (ReportReasonItem)reasonComboBox.SelectedItem;
             if (selectedReason == null)
             {
                 messagePanel.ShowWarning(Lang.ReportPlayer_MissingReasonMessage);
             }
             else
             {
-                CheckForDuplicateAndSubmit(selectedReason.ReasonCode, alsoBlock);
+                ReportResult result = await _reportClient.ReportPlayerAsync(
+                    CurrentSession.SessionToken,
+                    BuildReport(selectedReason.Reason));
+
+                ProcessReportResult(result, alsoBlock);
             }
         }
 
-        private void CheckForDuplicateAndSubmit(string reasonCode, bool alsoBlock)
+        private PlayerReport BuildReport(ReportReasonKind reason)
         {
-            try
+            PlayerReport report = new PlayerReport();
+            report.ReportedAccountId = _reportedAccountId;
+            report.Reason = reason;
+            report.Comment = commentTextBox.Text.Trim();
+            return report;
+        }
+
+        private void ProcessReportResult(ReportResult result, bool alsoBlock)
+        {
+            if (result.Succeeded && result.Receipt.WasAlreadyReported)
             {
-                string existingFolio = _reportRepository.FindExistingReportFolio(_reporterAccountId, _reportedAccountId, _matchId);
-                if (existingFolio == null)
-                {
-                    CreateReportAndContinue(reasonCode, alsoBlock);
-                }
-                else
-                {
-                    messagePanel.ShowInformation(string.Format(Lang.ReportPlayer_DuplicateReportMessageFormat, existingFolio));
-                }
+                messagePanel.ShowInformation(string.Format(
+                    CultureInfo.CurrentCulture,
+                    Lang.ReportPlayer_DuplicateReportMessageFormat,
+                    result.Receipt.Folio));
             }
-            catch (Exception dataAccessException)
+            else if (result.Succeeded)
             {
-                messagePanel.ShowError(Lang.Dialog_DatabaseAccessErrorMessage);
+                CompleteReport(result.Receipt.Folio, alsoBlock);
+            }
+            else if (result.Reason == ServiceFailureReason.RequestRejected)
+            {
+                messagePanel.ShowWarning(ReportMessages.Resolve(result));
+            }
+            else
+            {
+                messagePanel.ShowError(ReportMessages.Resolve(result));
             }
         }
 
-        private void CreateReportAndContinue(string reasonCode, bool alsoBlock)
+        private void CompleteReport(string folio, bool alsoBlock)
+        {
+            if (alsoBlock)
+            {
+                BlockReportedPlayer();
+            }
+            MessageDialog.ShowSuccess(
+                Window.GetWindow(this),
+                string.Format(CultureInfo.CurrentCulture, Lang.ReportPlayer_SuccessMessageFormat, folio));
+            NavigationService.GoBack();
+        }
+
+        private void BlockReportedPlayer()
         {
             try
             {
-                string generatedFolio = _reportRepository.SubmitReport(_reporterAccountId, _reportedAccountId, _matchId, reasonCode, commentTextBox.Text.Trim());
-                if (alsoBlock)
-                {
-                    _blockRepository.BlockPlayer(_reporterAccountId, _reportedAccountId);
-                }
-                MessageDialog.ShowSuccess(Window.GetWindow(this), string.Format(Lang.ReportPlayer_SuccessMessageFormat, generatedFolio));
-                NavigationService.GoBack();
+                _blockRepository.BlockPlayer(_userRepository.GetUserId(CurrentSession.Email), _reportedAccountId);
             }
             catch (Exception dataAccessException)
             {
-                messagePanel.ShowError(Lang.Dialog_DatabaseAccessErrorMessage);
-
+                MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
             }
         }
 

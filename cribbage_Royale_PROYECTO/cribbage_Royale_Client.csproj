@@ -129,6 +129,7 @@
     <Compile Include="Localization\InvitationMessages.cs" />
     <Compile Include="Localization\LanguageManager.cs" />
     <Compile Include="Localization\ProfileMessages.cs" />
+    <Compile Include="Localization\ReportMessages.cs" />
     <Compile Include="Logging\ApplicationLogging.cs" />
     <Compile Include="Mail\EmailSender.cs" />
     <Compile Include="Mail\SanctionEmailSender.cs" />
@@ -144,6 +145,7 @@
     <Compile Include="Models\PlayerItem.cs" />
     <Compile Include="Models\PlayerSearchItem.cs" />
     <Compile Include="Models\PlayingCardItem.cs" />
+    <Compile Include="Models\ReportReasonItem.cs" />
     <Compile Include="Models\SessionKind.cs" />
     <Compile Include="Properties\Langs\Lang.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -171,11 +173,13 @@
     <Compile Include="ServiceAccess\MatchStateChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\PendingFriendRequestsResult.cs" />
     <Compile Include="ServiceAccess\PlayerProfileClient.cs" />
+    <Compile Include="ServiceAccess\PlayerReportClient.cs" />
     <Compile Include="ServiceAccess\PlayerSearchResult.cs" />
     <Compile Include="ServiceAccess\PlayerSessionClient.cs" />
     <Compile Include="ServiceAccess\PresenceChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\ProfileResult.cs" />
     <Compile Include="ServiceAccess\PublicProfileResult.cs" />
+    <Compile Include="ServiceAccess\ReportResult.cs" />
     <Compile Include="ServiceAccess\ScoreboardResult.cs" />
     <Compile Include="ServiceAccess\ServiceFailureReason.cs" />
     <Compile Include="ServiceAccess\SessionRevokedEventArgs.cs" />

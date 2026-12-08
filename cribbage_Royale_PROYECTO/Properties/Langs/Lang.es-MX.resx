@@ -1587,6 +1587,15 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
 	<data name="ReportPlayer_ReasonMisconduct" xml:space="preserve">
     <value>Conducta indebida</value>
   </data>
+	<data name="ReportPlayer_CommentTooLongMessage" xml:space="preserve">
+    <value>El comentario no puede tener más de 500 caracteres.</value>
+  </data>
+	<data name="ReportPlayer_ErrorMessage" xml:space="preserve">
+    <value>No se pudo enviar el reporte. Intenta de nuevo más tarde.</value>
+  </data>
+	<data name="ReportPlayer_PlayerUnavailableMessage" xml:space="preserve">
+    <value>No se puede reportar a este jugador.</value>
+  </data>
 	<data name="ReportPlayer_ReasonCheating" xml:space="preserve">
     <value>Sospecha de trampa</value>
   </data>
