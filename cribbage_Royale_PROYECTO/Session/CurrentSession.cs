@@ -1,7 +1,4 @@
-﻿using cribbage_Royale_PROYECTO.Models;
-using cribbage_Royale_DataAccess.Models;
-
-namespace cribbage_Royale_PROYECTO.Session
+﻿namespace cribbage_Royale_PROYECTO.Session
 {
     public static class CurrentSession
     {
@@ -10,8 +7,7 @@ namespace cribbage_Royale_PROYECTO.Session
         {
             None,
             Registered,
-            Guest,
-            Support
+            Guest
         }
         public static SessionKind Kind { get; private set; }
 
@@ -20,10 +16,6 @@ namespace cribbage_Royale_PROYECTO.Session
         public static string Email { get; private set; }
 
         public static string SessionToken { get; private set; }
-
-        public static int SupportAccountId { get; private set; }
-
-        public static string SupportUsername { get; private set; }
 
         public static void StartRegisteredSession(string username, string email, string sessionToken)
         {
@@ -41,21 +33,12 @@ namespace cribbage_Royale_PROYECTO.Session
             SessionToken = sessionToken;
         }
 
-        public static void StartSupportSession(int supportAccountId, string supportUsername)
-        {
-            Kind = SessionKind.Support;
-            SupportAccountId = supportAccountId;
-            SupportUsername = supportUsername;
-        }
-
         public static void EndSession()
         {
             Kind = SessionKind.None;
             Username = string.Empty;
             Email = string.Empty;
             SessionToken = string.Empty;
-            SupportAccountId = 0;
-            SupportUsername = string.Empty;
         }
 
         public static bool IsGuest()

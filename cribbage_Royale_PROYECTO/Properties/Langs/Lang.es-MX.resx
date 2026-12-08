@@ -1362,96 +1362,6 @@
 	<data name="Register_SuccessMessage" xml:space="preserve">
     <value>Cuenta creada exitosamente</value>
   </data>
-	<data name="SuspendAccount_Title" xml:space="preserve">
-    <value>Suspender cuenta</value>
-  </data>
-	<data name="SuspendAccount_UsernameFormat" xml:space="preserve">
-    <value>Jugador: {0}</value>
-  </data>
-	<data name="SuspendAccount_ReasonLabel" xml:space="preserve">
-    <value>Motivo de la sanción</value>
-  </data>
-	<data name="SuspendAccount_DurationLabel" xml:space="preserve">
-    <value>Vigencia</value>
-  </data>
-	<data name="SuspendAccount_ApplyButton" xml:space="preserve">
-    <value>Aplicar</value>
-  </data>
-	<data name="SuspendAccount_ModifyDurationButton" xml:space="preserve">
-    <value>Modificar vigencia</value>
-  </data>
-	<data name="SuspendAccount_ReactivateButton" xml:space="preserve">
-    <value>Reactivar cuenta</value>
-  </data>
-	<data name="SuspendAccount_Duration1Day" xml:space="preserve">
-    <value>1 día</value>
-  </data>
-	<data name="SuspendAccount_Duration3Days" xml:space="preserve">
-    <value>3 días</value>
-  </data>
-	<data name="SuspendAccount_Duration7Days" xml:space="preserve">
-    <value>7 días</value>
-  </data>
-	<data name="SuspendAccount_Duration30Days" xml:space="preserve">
-    <value>30 días</value>
-  </data>
-	<data name="SuspendAccount_AlreadySuspendedMessage" xml:space="preserve">
-    <value>Esta cuenta ya está suspendida hasta el {0}</value>
-  </data>
-	<data name="SuspendAccount_ApplyErrorMessage" xml:space="preserve">
-    <value>No se pudo aplicar la sanción. Por favor intente nuevamente en unos minutos</value>
-  </data>
-	<data name="SuspendAccount_EmailPendingMessage" xml:space="preserve">
-    <value>La sanción se aplicó. El correo de notificación se enviará en breve</value>
-  </data>
-	<data name="SuspendAccount_SuccessMessage" xml:space="preserve">
-    <value>Cuenta suspendida exitosamente</value>
-  </data>
-	<data name="SanctionEmail_Subject" xml:space="preserve">
-    <value>Tu cuenta de Cribbage Royale fue suspendida</value>
-  </data>
-	<data name="SanctionEmail_TemporaryBodyFormat" xml:space="preserve">
-    <value>Tu cuenta fue suspendida por el siguiente motivo: {0}. Se reactivará el {1}.</value>
-  </data>
-	<data name="Dialog_ConfirmReactivateAccountMessage" xml:space="preserve">
-    <value>¿Seguro que desea retirar la suspensión de esta cuenta?</value>
-  </data>
-	<data name="SupportPanel_Title" xml:space="preserve">
-    <value>Panel de soporte</value>
-  </data>
-	<data name="SupportPanel_PendingReportsHeader" xml:space="preserve">
-    <value>Reportes pendientes</value>
-  </data>
-	<data name="SupportPanel_SuspendedAccountsHeader" xml:space="preserve">
-    <value>Cuentas suspendidas</value>
-  </data>
-	<data name="SupportPanel_ReportedColumnHeader" xml:space="preserve">
-    <value>Jugador reportado</value>
-  </data>
-	<data name="SupportPanel_ReporterColumnHeader" xml:space="preserve">
-    <value>Reportado por</value>
-  </data>
-	<data name="SupportPanel_ReasonColumnHeader" xml:space="preserve">
-    <value>Motivo</value>
-  </data>
-	<data name="SupportPanel_DateColumnHeader" xml:space="preserve">
-    <value>Fecha</value>
-  </data>
-	<data name="SupportPanel_ReviewColumnHeader" xml:space="preserve">
-    <value>Revisar</value>
-  </data>
-	<data name="SupportPanel_ReviewButton" xml:space="preserve">
-    <value>Revisar</value>
-  </data>
-	<data name="SupportPanel_UsernameColumnHeader" xml:space="preserve">
-    <value>Nombre de usuario</value>
-  </data>
-	<data name="SupportPanel_SuspendedUntilColumnHeader" xml:space="preserve">
-    <value>Suspendida hasta</value>
-  </data>
-	<data name="SupportPanel_ReactivateColumnHeader" xml:space="preserve">
-    <value>Reactivar</value>
-  </data>
 	<data name="BlockedPlayers_Title" xml:space="preserve">
     <value>Jugadores bloqueados</value>
   </data>
@@ -1553,9 +1463,6 @@
   </data>
 	<data name="Dialog_PlayerBlockedMessage" xml:space="preserve">
     <value>Jugador bloqueado</value>
-  </data>
-	<data name="Dialog_DatabaseAccessErrorMessage" xml:space="preserve">
-    <value>No se pudo conectar con la base de datos. Intenta de nuevo más tarde.</value>
   </data>
 	<data name="ReportPlayer_Title" xml:space="preserve">
     <value>Reportar jugador</value>

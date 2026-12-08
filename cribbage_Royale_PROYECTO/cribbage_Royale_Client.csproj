@@ -133,8 +133,6 @@
     <Compile Include="Localization\RegistrationMessages.cs" />
     <Compile Include="Localization\ReportMessages.cs" />
     <Compile Include="Logging\ApplicationLogging.cs" />
-    <Compile Include="Mail\EmailSender.cs" />
-    <Compile Include="Mail\SanctionEmailSender.cs" />
     <Compile Include="Models\AvatarImage.cs" />
     <Compile Include="Models\BlockedPlayerItem.cs" />
     <Compile Include="Models\BoardHoleItem.cs" />
@@ -222,9 +220,6 @@
     <Compile Include="Views\Dialogs\MessageDialog.xaml.cs">
       <DependentUpon>MessageDialog.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Dialogs\SuspendAccountDialogWindow.xaml.cs">
-      <DependentUpon>SuspendAccountDialogWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\EditProfilePage.xaml.cs">
       <DependentUpon>EditProfilePage.xaml</DependentUpon>
     </Compile>
@@ -281,9 +276,6 @@
     </Compile>
     <Compile Include="Views\StartMenuPage.xaml.cs">
       <DependentUpon>StartMenuPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\SupportPanelPage.xaml.cs">
-      <DependentUpon>SupportPanelPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\TutorialPage.xaml.cs">
       <DependentUpon>TutorialPage.xaml</DependentUpon>
@@ -351,10 +343,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Dialogs\MessageDialog.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\Dialogs\SuspendAccountDialogWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -431,10 +419,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\StartMenuPage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\SupportPanelPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
