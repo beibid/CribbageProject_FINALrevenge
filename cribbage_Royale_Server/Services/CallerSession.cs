@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+﻿using System.Runtime.Serialization;
+using System.ServiceModel;
 using System.ServiceModel.Channels;
 using CribbageRoyale.Contracts.FaultContracts;
 using CribbageRoyale.Server.Faults;
@@ -52,13 +53,29 @@ namespace CribbageRoyale.Server.Services
 
         private string ReadToken()
         {
-            string token = null;
+            string token = string.Empty;
             MessageHeaders headers = OperationContext.Current.IncomingMessageHeaders;
             int headerIndex = headers.FindHeader(HeaderName, HeaderNamespace);
 
             if (headerIndex != MissingHeaderIndex)
             {
+                token = ReadHeaderValue(headers, headerIndex);
+            }
+
+            return token;
+        }
+
+        private static string ReadHeaderValue(MessageHeaders headers, int headerIndex)
+        {
+            string token;
+
+            try
+            {
                 token = headers.GetHeader<string>(headerIndex);
+            }
+            catch (SerializationException)
+            {
+                throw SessionFaultBuilder.Build(SessionFailure.InvalidSession);
             }
 
             return token;

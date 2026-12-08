@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using cribbage_Royale_DataAccess.DataAccess;
 using CribbageRoyale.Contracts.DataContracts;
 using CribbageRoyale.Exceptions;
@@ -55,11 +56,24 @@ namespace CribbageRoyale.Server.Connections
             }
             catch (DataAccessException dataAccessException)
             {
-                _logger.LogError(
-                    dataAccessException,
-                    "The friends of account {AccountId} could not be notified of its presence.",
-                    accountId);
+                RegisterNotificationFailure(dataAccessException, accountId);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                RegisterNotificationFailure(invalidOperationException, accountId);
+            }
+            catch (ArgumentException argumentException)
+            {
+                RegisterNotificationFailure(argumentException, accountId);
+            }
+        }
+
+        private void RegisterNotificationFailure(Exception exception, int accountId)
+        {
+            _logger.LogError(
+                exception,
+                "The friends of account {AccountId} could not be notified of its presence.",
+                accountId);
         }
     }
 }

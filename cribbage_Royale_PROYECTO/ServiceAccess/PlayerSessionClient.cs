@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using CribbageRoyale.Contracts.DataContracts;
@@ -11,11 +12,11 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
     public class PlayerSessionClient
     {
         private const string EndpointName = "PlayerSessionEndpoint";
-        private const int CloseTimeoutSeconds = 3;
         private const string SignOutFailureMessage = "The sign out could not be completed.";
 
         private readonly GameClientCallback _callback;
         private readonly ILogger _logger;
+        private readonly ChannelCloser _channelCloser;
 
         private DuplexChannelFactory<IPlayerSession> _factory;
         private IPlayerSession _channel;
@@ -26,6 +27,7 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
         {
             _callback = callback;
             _logger = logger;
+            _channelCloser = new ChannelCloser(logger);
         }
 
         public event EventHandler ConnectionLost;
@@ -92,6 +94,11 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 RegisterFailure(ServiceFailureReason.ServerError, serviceFaultException);
                 result = buildFailedResult(ServiceFailureReason.ServerError, null);
             }
+            catch (FaultException faultException)
+            {
+                RegisterFailure(ServiceFailureReason.ServerError, faultException);
+                result = buildFailedResult(ServiceFailureReason.ServerError, null);
+            }
             catch (EndpointNotFoundException endpointNotFoundException)
             {
                 RegisterFailure(ServiceFailureReason.ServerUnavailable, endpointNotFoundException);
@@ -105,6 +112,21 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
             catch (CommunicationException communicationException)
             {
                 RegisterFailure(ServiceFailureReason.ServerUnavailable, communicationException);
+                result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
+            }
+            catch (ConfigurationErrorsException configurationException)
+            {
+                RegisterFailure(ServiceFailureReason.ServerUnavailable, configurationException);
+                result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
+            }
+            catch (UriFormatException uriFormatException)
+            {
+                RegisterFailure(ServiceFailureReason.ServerUnavailable, uriFormatException);
+                result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                RegisterFailure(ServiceFailureReason.ServerUnavailable, invalidOperationException);
                 result = buildFailedResult(ServiceFailureReason.ServerUnavailable, null);
             }
 
@@ -197,8 +219,8 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
         {
             _closingChannel = true;
             DetachChannelEvents();
-            CloseCommunicationObject(_channel as ICommunicationObject);
-            CloseCommunicationObject(_factory);
+            ReleaseCommunicationObject(_channel as ICommunicationObject);
+            ReleaseCommunicationObject(_factory);
 
             _channel = null;
             _factory = null;
@@ -206,24 +228,11 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
             _closingChannel = false;
         }
 
-        private void CloseCommunicationObject(ICommunicationObject communicationObject)
+        private void ReleaseCommunicationObject(ICommunicationObject communicationObject)
         {
             if (communicationObject != null && communicationObject.State != CommunicationState.Closed)
             {
-                try
-                {
-                    communicationObject.Close(TimeSpan.FromSeconds(CloseTimeoutSeconds));
-                }
-                catch (CommunicationException communicationException)
-                {
-                    _logger.LogWarning(communicationException, SignOutFailureMessage);
-                    communicationObject.Abort();
-                }
-                catch (TimeoutException timeoutException)
-                {
-                    _logger.LogWarning(timeoutException, SignOutFailureMessage);
-                    communicationObject.Abort();
-                }
+                _channelCloser.Release(communicationObject, true);
             }
         }
 

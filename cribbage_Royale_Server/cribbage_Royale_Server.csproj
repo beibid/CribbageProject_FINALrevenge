@@ -120,6 +120,7 @@
     <Compile Include="Faults\InvitationFaultBuilder.cs" />
     <Compile Include="Faults\ServiceFaultBuilder.cs" />
     <Compile Include="Hosting\InstanceProviderBehavior.cs" />
+    <Compile Include="Hosting\ServiceErrorHandler.cs" />
     <Compile Include="Logging\ApplicationLogging.cs" />
     <Compile Include="Matches\MatchDisconnectionWatcher.cs" />
     <Compile Include="Matches\MatchInvitationRegistry.cs" />

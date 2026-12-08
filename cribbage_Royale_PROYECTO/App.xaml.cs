@@ -144,12 +144,11 @@ namespace cribbage_Royale_PROYECTO
 
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            _logger.LogCritical(
+            _logger.LogError(
                 e.Exception,
                 "An unhandled exception occurred in the user interface.");
             MessageDialog.ShowError(MainWindow, Lang.Application_UnexpectedErrorMessage);
             e.Handled = true;
-            Shutdown();
         }
 
         private void TaskScheduler_UnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)

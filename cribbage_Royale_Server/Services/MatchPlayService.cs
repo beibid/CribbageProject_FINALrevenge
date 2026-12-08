@@ -12,6 +12,7 @@ namespace CribbageRoyale.Server.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
     public class MatchPlayService : IMatchPlay
     {
+        private const long UnknownMatchId = 0;
 
         private readonly MatchPlayServices _services;
         private readonly ILogger _logger;
@@ -25,6 +26,7 @@ namespace CribbageRoyale.Server.Services
         public void DiscardToCrib(CribDiscard discard)
         {
             SessionIdentity caller = _services.CallerSession.RequireRegisteredAccount();
+            EnsureDiscardWasSent(discard);
             CribbageMatch match = RequireMatch(discard.MatchId, caller.AccountId);
 
             EnsurePhaseAllowsDiscard(match);
@@ -35,6 +37,7 @@ namespace CribbageRoyale.Server.Services
         public void PlayCard(CardPlay play)
         {
             SessionIdentity caller = _services.CallerSession.RequireRegisteredAccount();
+            EnsurePlayWasSent(play);
             CribbageMatch match = RequireMatch(play.MatchId, caller.AccountId);
 
             EnsurePhaseAllowsPlay(match);
@@ -53,8 +56,8 @@ namespace CribbageRoyale.Server.Services
             {
                 _logger.LogInformation(
                     "Player {AccountId} abandoned match {MatchId}.",
-                     caller.AccountId,
-                     matchId);
+                    caller.AccountId,
+                    matchId);
 
                 SendState(
                     match,
@@ -63,6 +66,22 @@ namespace CribbageRoyale.Server.Services
             }
 
             CloseWhenFinished(match, caller.AccountId);
+        }
+
+        private void EnsureDiscardWasSent(CribDiscard discard)
+        {
+            if (discard == null)
+            {
+                throw BuildMatchFault(MatchFailure.InvalidDiscard, UnknownMatchId);
+            }
+        }
+
+        private void EnsurePlayWasSent(CardPlay play)
+        {
+            if (play == null)
+            {
+                throw BuildMatchFault(MatchFailure.InvalidPlay, UnknownMatchId);
+            }
         }
 
         private CribbageMatch RequireMatch(long matchId, int accountId)
@@ -155,8 +174,8 @@ namespace CribbageRoyale.Server.Services
 
             _logger.LogInformation(
                 "A match operation was rejected for match {MatchId}. Reason: {Reason}.",
-                 matchId,
-                 reason);
+                matchId,
+                reason);
 
             return new FaultException<MatchFault>(fault, reason.ToString());
         }
