@@ -1,66 +1,100 @@
-﻿using cribbage_Royale_DataAccess.DataAccess;
-using cribbage_Royale_PROYECTO.Models;
-using cribbage_Royale_DataAccess.Models;
-using cribbage_Royale_PROYECTO.Properties.Langs;
-using cribbage_Royale_PROYECTO.Session;
-using cribbage_Royale_PROYECTO.Views.Dialogs;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using CribbageRoyale.Contracts.DataContracts;
+using cribbage_Royale_PROYECTO.Localization;
+using cribbage_Royale_PROYECTO.Models;
+using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
+using cribbage_Royale_PROYECTO.Session;
+using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class BlockedPlayersPage : Page
     {
-        private readonly BlockRepository _blockRepository;
-        private readonly UserRepository _userRepository;
-        private readonly int _currentAccountId;
+        private readonly PlayerBlockingClient _blockingClient;
 
         public BlockedPlayersPage()
         {
             InitializeComponent();
-            _blockRepository = new BlockRepository();
-            _userRepository = new UserRepository();
-            _currentAccountId = _userRepository.GetUserId(CurrentSession.Username);
-            LoadBlockedPlayers();
+            _blockingClient = ((App)Application.Current).PlayerBlockingClient;
         }
 
-        private void LoadBlockedPlayers()
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            await LoadBlockedPlayersAsync();
+        }
+
+        private async Task LoadBlockedPlayersAsync()
         {
             messagePanel.HidePanel();
-            try
+            BlockResult result = await _blockingClient.GetBlockedPlayersAsync(CurrentSession.SessionToken);
+
+            if (result.Succeeded)
             {
-                List<BlockedPlayerSummary> blockedPlayers = _blockRepository.GetBlockedPlayers(_currentAccountId);
-                blockedPlayersDataGrid.ItemsSource = blockedPlayers;
-                if (blockedPlayers.Count == 0)
-                {
-                    messagePanel.ShowInformation(Lang.BlockedPlayers_NoBlocksMessage);
-                }
+                ShowBlockedPlayers(result.BlockedPlayers);
             }
-            catch (Exception dataAccessException)
+            else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
+                messagePanel.ShowError(BlockMessages.Resolve(result));
             }
         }
 
-        private void UnblockButton_Click(object sender, RoutedEventArgs e)
+        private void ShowBlockedPlayers(BlockedPlayer[] blockedPlayers)
+        {
+            List<BlockedPlayerItem> items = blockedPlayers.Select(BuildItem).ToList();
+            blockedPlayersDataGrid.ItemsSource = items;
+
+            if (items.Count == 0)
+            {
+                messagePanel.ShowInformation(Lang.BlockedPlayers_NoBlocksMessage);
+            }
+        }
+
+        private BlockedPlayerItem BuildItem(BlockedPlayer blockedPlayer)
+        {
+            BlockedPlayerItem item = new BlockedPlayerItem();
+            item.AccountId = blockedPlayer.Account.AccountId;
+            item.DisplayName = blockedPlayer.Account.DisplayName;
+            item.UserName = blockedPlayer.Account.UserName;
+            item.BlockDateText = blockedPlayer.BlockedAtUtc.ToLocalTime()
+                .ToString(Lang.Global_LongDateFormat, CultureInfo.CurrentCulture);
+
+            return item;
+        }
+
+        private async Task UnblockAsync(BlockedPlayerItem selectedPlayer)
+        {
+            BlockResult result = await _blockingClient.UnblockPlayerAsync(
+                CurrentSession.SessionToken,
+                selectedPlayer.AccountId);
+
+            if (result.Succeeded)
+            {
+                MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_UnblockSuccessMessage);
+                await LoadBlockedPlayersAsync();
+            }
+            else
+            {
+                MessageDialog.ShowError(Window.GetWindow(this), BlockMessages.Resolve(result));
+            }
+        }
+
+        private async void UnblockButton_Click(object sender, RoutedEventArgs e)
         {
             Button unblockButton = (Button)sender;
-            BlockedPlayerSummary selectedPlayer = (BlockedPlayerSummary)unblockButton.DataContext;
-            bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmUnblockMessageFormat, selectedPlayer.DisplayName));
+            BlockedPlayerItem selectedPlayer = (BlockedPlayerItem)unblockButton.DataContext;
+            bool confirmed = MessageDialog.ShowConfirmation(
+                Window.GetWindow(this),
+                string.Format(CultureInfo.CurrentCulture, Lang.Dialog_ConfirmUnblockMessageFormat, selectedPlayer.DisplayName));
+
             if (confirmed)
             {
-                try
-                {
-                    _blockRepository.UnblockPlayer(_currentAccountId, selectedPlayer.AccountId);
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_UnblockSuccessMessage);
-                    LoadBlockedPlayers();
-                }
-                catch (Exception dataAccessException)
-                {
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
-                }
+                await UnblockAsync(selectedPlayer);
             }
         }
 

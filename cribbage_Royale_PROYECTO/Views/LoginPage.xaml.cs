@@ -151,7 +151,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void CreateAccountButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new Register());
+            NavigationService.Navigate(new RegisterPage());
         }
 
         private void ForgotPasswordButton_Click(object sender, RoutedEventArgs e)

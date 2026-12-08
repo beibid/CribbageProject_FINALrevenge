@@ -8,15 +8,25 @@ namespace cribbage_Royale_PROYECTO.Localization
     {
         public static string Resolve(ProfileResult result)
         {
+            return Resolve(result.Reason, result.Failure);
+        }
+
+        public static string Resolve(PublicProfileResult result)
+        {
+            return Resolve(result.Reason, result.Failure);
+        }
+
+        private static string Resolve(ServiceFailureReason reason, ProfileFailure? failure)
+        {
             string message;
 
-            if (result.Reason == ServiceFailureReason.RequestRejected)
+            if (reason == ServiceFailureReason.RequestRejected)
             {
-                message = ResolveRejection(result.Failure);
+                message = ResolveRejection(failure);
             }
             else
             {
-                message = ResolveServiceFailure(result.Reason);
+                message = ResolveServiceFailure(reason);
             }
 
             return message;
@@ -39,6 +49,10 @@ namespace cribbage_Royale_PROYECTO.Localization
                     break;
                 case ProfileFailure.InvalidImage:
                     message = Lang.Profile_InvalidImageMessage;
+                    break;
+                case ProfileFailure.InvalidAccountId:
+                case ProfileFailure.AccountUnavailable:
+                    message = Lang.PublicProfile_PlayerUnavailableMessage;
                     break;
                 default:
                     message = Lang.Application_UnexpectedErrorMessage;

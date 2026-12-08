@@ -213,6 +213,11 @@ namespace cribbage_Royale_PROYECTO.Views
             NavigationService.Navigate(new AddFriendPage());
         }
 
+        private void BlockedPlayersButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new BlockedPlayersPage());
+        }
+
         private void FriendRequestsButton_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new FriendRequestsPage());

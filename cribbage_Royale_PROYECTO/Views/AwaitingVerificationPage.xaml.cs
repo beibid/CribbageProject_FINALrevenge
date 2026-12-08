@@ -1,25 +1,23 @@
 ﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using cribbage_Royale_DataAccess.DataAccess;
-using cribbage_Royale_PROYECTO.Mail;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
-using cribbage_Royale_DataAccess.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class AwaitingVerificationPage : Page
     {
-        private readonly UserRepository _userRepository = new UserRepository();
-        private readonly VerificationCodeRepository _verificationCodeRepository = new VerificationCodeRepository();
-        private readonly VerificationEmailSender _emailSender = new VerificationEmailSender();
+        private readonly AccountRegistrationClient _registrationClient;
         private readonly string _email;
         private readonly VerificationNotice _notice;
 
         public AwaitingVerificationPage(string email, VerificationNotice notice)
         {
             InitializeComponent();
+            _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             _email = email;
             _notice = notice;
             ShowNotice();
@@ -95,16 +93,20 @@ namespace cribbage_Royale_PROYECTO.Views
             closeButton.Visibility = Visibility.Collapsed;
         }
 
-        private void ShowResendResult(string code)
+        private void ShowResendResult(RegistrationResult result)
         {
-            if (!string.IsNullOrEmpty(code) && _emailSender.SendVerificationCode(_email, code))
+            if (result.Succeeded && result.IsCodeSent)
             {
                 verificationMessagePanel.ShowInformation(GetCodeSentText());
                 ShowVerificationOption();
             }
-            else
+            else if (result.Succeeded)
             {
                 verificationMessagePanel.ShowError(Lang.AwaitingVerification_EmailNotSent);
+            }
+            else
+            {
+                verificationMessagePanel.ShowError(RegistrationMessages.Resolve(result));
             }
         }
 
@@ -113,15 +115,13 @@ namespace cribbage_Royale_PROYECTO.Views
             NavigationService.Navigate(new VerifyAccountPage(_email));
         }
 
-        private void ResendButton_Click(object sender, RoutedEventArgs e)
+        private async void ResendButton_Click(object sender, RoutedEventArgs e)
         {
-            int userId = _userRepository.GetUserId(_email);
-            string code = _verificationCodeRepository.CreateCode(
-                userId,
-                VerificationCodeRepository.AccountVerificationPurpose,
-                _email);
+            RegistrationResult result = await _registrationClient.ResendVerificationCodeAsync(
+                _email,
+                LanguageManager.CurrentCultureCode);
 
-            ShowResendResult(code);
+            ShowResendResult(result);
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

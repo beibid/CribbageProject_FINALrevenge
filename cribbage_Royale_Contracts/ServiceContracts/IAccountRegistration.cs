@@ -1,0 +1,65 @@
+using System.ServiceModel;
+using CribbageRoyale.Contracts.FaultContracts;
+
+namespace CribbageRoyale.Contracts.ServiceContracts
+{
+    /// <summary>
+    /// Registration and verification of new accounts. Does not require a session.
+    /// </summary>
+    [ServiceContract]
+    public interface IAccountRegistration
+    {
+        /// <summary>
+        /// Creates an account pending verification and sends a verification code to its email.
+        /// </summary>
+        /// <param name="userName">Username of 3 to 16 letters, digits or underscores.</param>
+        /// <param name="email">Email of the account.</param>
+        /// <param name="password">Password of 8 to 64 characters with at least one letter and one
+        /// digit.</param>
+        /// <param name="languageCode">Culture code of the email language, such as es-MX or en-US. Any
+        /// other value uses English.</param>
+        /// <returns>True if the verification email was sent; false if the account was created but the
+        /// email could not be sent.</returns>
+        /// <exception cref="FaultException{RegistrationFault}">A value is invalid, the username or email
+        /// is already used, or the email belongs to an account pending verification.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not create the
+        /// account.</exception>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(ServiceFault))]
+        bool RegisterAccount(string userName, string email, string password, string languageCode);
+
+        /// <summary>
+        /// Verifies the account that uses the email with the code sent to it.
+        /// </summary>
+        /// <param name="email">Email of the account.</param>
+        /// <param name="code">Six digit verification code.</param>
+        /// <exception cref="FaultException{RegistrationFault}">The email is invalid, the code is wrong or
+        /// expired, or the account is already verified.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not verify the
+        /// account.</exception>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(ServiceFault))]
+        void VerifyAccount(string email, string code);
+
+        /// <summary>
+        /// Sends a new verification code to the email of an account pending verification. If no
+        /// account uses the email, nothing is sent and the operation still returns true, so the caller
+        /// cannot learn which emails are registered.
+        /// </summary>
+        /// <param name="email">Email of the account.</param>
+        /// <param name="languageCode">Culture code of the email language, such as es-MX or en-US. Any
+        /// other value uses English.</param>
+        /// <returns>True if the email was sent or no account uses the email; false if the email could
+        /// not be sent.</returns>
+        /// <exception cref="FaultException{RegistrationFault}">The email is invalid or the account is
+        /// already verified.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not create the
+        /// code.</exception>
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(ServiceFault))]
+        bool ResendVerificationCode(string email, string languageCode);
+    }
+}

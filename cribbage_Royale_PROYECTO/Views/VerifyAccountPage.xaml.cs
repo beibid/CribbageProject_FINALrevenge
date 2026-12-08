@@ -1,29 +1,24 @@
 ﻿using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using cribbage_Royale_DataAccess.DataAccess;
-using cribbage_Royale_DataAccess.Models;
-using cribbage_Royale_PROYECTO.Logging;
-using cribbage_Royale_PROYECTO.Mail;
-using cribbage_Royale_PROYECTO.Models;
+using CribbageRoyale.Contracts.FaultContracts;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
-using CribbageRoyale.Exceptions;
-using Microsoft.Extensions.Logging;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class VerifyAccountPage : Page
     {
-        private readonly UserRepository _userRepository = new UserRepository();
-        private readonly VerificationCodeRepository _verificationCodeRepository = new VerificationCodeRepository();
-        private readonly VerificationEmailSender _emailSender = new VerificationEmailSender();
-        private readonly ILogger _logger = ApplicationLogging.CreateLogger<VerifyAccountPage>();
+        private readonly AccountRegistrationClient _registrationClient;
         private readonly string _email;
 
         public VerifyAccountPage(string email)
         {
             InitializeComponent();
+            _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             _email = email;
             ShowSubtitle();
             verificationCodeTextBox.Focus();
@@ -66,59 +61,49 @@ namespace cribbage_Royale_PROYECTO.Views
             NavigationService.Navigate(new Login());
         }
 
-        private void ProcessValidationOutcome(CodeValidationOutcome outcome)
+        private void ProcessVerificationResult(RegistrationResult result)
         {
-            switch (outcome)
+            if (result.Succeeded)
             {
-                case CodeValidationOutcome.Valid:
-                    ShowVerificationSuccess();
-                    break;
-                case CodeValidationOutcome.ExpiredCode:
-                    verificationMessagePanel.ShowError(Lang.VerifyAccount_ExpiredCodeMessage);
-                    break;
-                case CodeValidationOutcome.AccountAlreadyVerified:
-                    verificationMessagePanel.ShowInformation(Lang.VerifyAccount_AlreadyVerifiedMessage);
-                    break;
-                case CodeValidationOutcome.InvalidCode:
-                default:
-                    verificationMessagePanel.ShowError(Lang.VerifyAccount_InvalidCodeMessage);
-                    break;
+                ShowVerificationSuccess();
+            }
+            else if (result.Failure == RegistrationFailure.AlreadyVerified)
+            {
+                verificationMessagePanel.ShowInformation(Lang.VerifyAccount_AlreadyVerifiedMessage);
+            }
+            else
+            {
+                verificationMessagePanel.ShowError(RegistrationMessages.Resolve(result));
             }
         }
 
-        private void VerifyCode()
+        private async Task VerifyCodeAsync()
         {
-            try
-            {
-                CodeValidationOutcome outcome = _verificationCodeRepository.ValidateAccountCode(
-                    _email,
-                    GetVerificationCode());
+            RegistrationResult result = await _registrationClient.VerifyAccountAsync(_email, GetVerificationCode());
 
-                ProcessValidationOutcome(outcome);
-            }
-            catch (DataAccessException dataAccessException)
-            {
-                _logger.LogError(dataAccessException, "The verification code could not be validated.");
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.VerifyAccount_DatabaseErrorMessage);
-            }
+            ProcessVerificationResult(result);
         }
 
-        private void ShowResendResult(string code)
+        private void ShowResendResult(RegistrationResult result)
         {
-            if (_emailSender.SendVerificationCode(_email, code))
+            if (result.Succeeded && result.IsCodeSent)
             {
                 verificationMessagePanel.ShowInformation(string.Format(
                     CultureInfo.CurrentCulture,
                     Lang.VerifyAccount_CodeResentFormat,
                     GetDisplayEmail()));
             }
-            else
+            else if (result.Succeeded)
             {
                 verificationMessagePanel.ShowError(Lang.VerifyAccount_ResendFailedMessage);
             }
+            else
+            {
+                verificationMessagePanel.ShowError(RegistrationMessages.Resolve(result));
+            }
         }
 
-        private void VerifyButton_Click(object sender, RoutedEventArgs e)
+        private async void VerifyButton_Click(object sender, RoutedEventArgs e)
         {
             if (IsVerificationCodeEmpty())
             {
@@ -126,27 +111,17 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                VerifyCode();
+                await VerifyCodeAsync();
             }
         }
 
-        private void ResendButton_Click(object sender, RoutedEventArgs e)
+        private async void ResendButton_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                int userId = _userRepository.GetUserId(_email);
-                string code = _verificationCodeRepository.CreateCode(
-                    userId,
-                    VerificationCodeRepository.AccountVerificationPurpose,
-                    _email);
+            RegistrationResult result = await _registrationClient.ResendVerificationCodeAsync(
+                _email,
+                LanguageManager.CurrentCultureCode);
 
-                ShowResendResult(code);
-            }
-            catch (DataAccessException dataAccessException)
-            {
-                _logger.LogError(dataAccessException, "The verification code could not be resent.");
-                verificationMessagePanel.ShowError(Lang.VerifyAccount_ResendFailedMessage);
-            }
+            ShowResendResult(result);
         }
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)

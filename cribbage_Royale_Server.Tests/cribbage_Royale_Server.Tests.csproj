@@ -93,6 +93,7 @@
     <Compile Include="Matches\MatchDisconnectionWatcherTests.cs" />
     <Compile Include="Matches\MatchInvitationRegistryTests.cs" />
     <Compile Include="Matches\MatchRoomRegistryTests.cs" />
+    <Compile Include="Projection\RecordProjectionTests.cs" />
     <Compile Include="Projection\ScoreboardProjectionTests.cs" />
     <Compile Include="Projection\StateProjectionTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -100,6 +101,7 @@
     <Compile Include="Rules\DeckTests.cs" />
     <Compile Include="Rules\HandScorerTests.cs" />
     <Compile Include="Rules\PlayScorerTests.cs" />
+    <Compile Include="Services\AccountRegistrationServiceTests.cs" />
     <Compile Include="Services\ChatCensorTests.cs" />
     <Compile Include="Services\FriendshipTargetRulesTests.cs" />
     <Compile Include="Services\RelationshipSnapshotTests.cs" />

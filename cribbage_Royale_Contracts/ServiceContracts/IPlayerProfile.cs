@@ -5,7 +5,8 @@ using CribbageRoyale.Contracts.FaultContracts;
 namespace CribbageRoyale.Contracts.ServiceContracts
 {
     /// <summary>
-    /// Profile of the player who owns the session. Requires a registered account session, sent in
+    /// Profile of the player who owns the session and public profiles of other players. Requires a
+    /// registered account session, sent in
     /// the SessionToken header.
     /// </summary>
     [ServiceContract]
@@ -67,5 +68,21 @@ namespace CribbageRoyale.Contracts.ServiceContracts
         [FaultContract(typeof(SessionFault))]
         [FaultContract(typeof(ServiceFault))]
         void UpdateAvatar(byte[] image);
+
+        /// <summary>
+        /// Gets the public profile of another player and the caller's relationship with that player.
+        /// </summary>
+        /// <param name="accountId">Account of the player whose profile is requested.</param>
+        /// <returns>The public profile data of the player.</returns>
+        /// <exception cref="FaultException{ProfileFault}">The account identifier is not valid, or the
+        /// account does not exist or is not verified.</exception>
+        /// <exception cref="FaultException{SessionFault}">The token is missing, invalid, or belongs to a
+        /// guest.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not complete the query.</exception>
+        [OperationContract]
+        [FaultContract(typeof(ProfileFault))]
+        [FaultContract(typeof(SessionFault))]
+        [FaultContract(typeof(ServiceFault))]
+        PublicProfile GetPublicProfile(int accountId);
     }
 }

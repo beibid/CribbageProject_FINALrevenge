@@ -5,6 +5,7 @@ using cribbage_Royale_DataAccess.DataAccess;
 using cribbage_Royale_Server.Hosting;
 using CribbageRoyale.Server.Connections;
 using CribbageRoyale.Server.Logging;
+using CribbageRoyale.Server.Mail;
 using CribbageRoyale.Server.Matches;
 using CribbageRoyale.Server.Projection;
 using CribbageRoyale.Server.Services;
@@ -106,6 +107,9 @@ namespace CribbageRoyale.Server
             hosts.Add(CreateMatchInvitationHost());
             hosts.Add(CreateMatchPlayHost());
             hosts.Add(CreatePlayerProfileHost());
+            hosts.Add(CreatePlayerReportHost());
+            hosts.Add(CreateAccountRegistrationHost());
+            hosts.Add(CreatePlayerBlockingHost());
 
             ServiceErrorHandler errorHandler =
                 new ServiceErrorHandler(ApplicationLogging.CreateLogger<ServiceErrorHandler>());
@@ -211,6 +215,30 @@ namespace CribbageRoyale.Server
         {
             ServiceHost host = new ServiceHost(typeof(PlayerProfileService));
             host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerProfileService()));
+
+            return host;
+        }
+
+        private static ServiceHost CreatePlayerBlockingHost()
+        {
+            ServiceHost host = new ServiceHost(typeof(PlayerBlockingService));
+            host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerBlockingService()));
+
+            return host;
+        }
+
+        private static ServiceHost CreatePlayerReportHost()
+        {
+            ServiceHost host = new ServiceHost(typeof(PlayerReportService));
+            host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreatePlayerReportService()));
+
+            return host;
+        }
+
+        private static ServiceHost CreateAccountRegistrationHost()
+        {
+            ServiceHost host = new ServiceHost(typeof(AccountRegistrationService));
+            host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreateAccountRegistrationService()));
 
             return host;
         }
@@ -368,7 +396,35 @@ namespace CribbageRoyale.Server
             return new PlayerProfileService(
                 new CallerSession(_sessionServices.SessionTokens),
                 new UserRepository(),
+                new PlayerProfileRepository(),
                 ApplicationLogging.CreateLogger<PlayerProfileService>());
+        }
+
+        private static PlayerReportService CreatePlayerReportService()
+        {
+            return new PlayerReportService(
+                new CallerSession(_sessionServices.SessionTokens),
+                new ReportRepository(),
+                new PlayerProfileRepository(),
+                ApplicationLogging.CreateLogger<PlayerReportService>());
+        }
+
+        private static PlayerBlockingService CreatePlayerBlockingService()
+        {
+            return new PlayerBlockingService(
+                new CallerSession(_sessionServices.SessionTokens),
+                new BlockRepository(),
+                new PlayerProfileRepository(),
+                ApplicationLogging.CreateLogger<PlayerBlockingService>());
+        }
+
+        private static AccountRegistrationService CreateAccountRegistrationService()
+        {
+            return new AccountRegistrationService(
+                new UserRepository(),
+                new VerificationCodeRepository(),
+                new VerificationEmailSender(ApplicationLogging.CreateLogger<VerificationEmailSender>()),
+                ApplicationLogging.CreateLogger<AccountRegistrationService>());
         }
     }
 }

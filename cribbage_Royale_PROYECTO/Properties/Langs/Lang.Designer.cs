@@ -250,42 +250,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Back.
-        /// </summary>
-        public static string AwaitingInvite_BackButton {
-            get {
-                return ResourceManager.GetString("AwaitingInvite_BackButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Cancel invitation.
-        /// </summary>
-        public static string AwaitingInvite_CancelButton {
-            get {
-                return ResourceManager.GetString("AwaitingInvite_CancelButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The invitation expired without a response.
-        /// </summary>
-        public static string AwaitingInvite_ExpiredMessage {
-            get {
-                return ResourceManager.GetString("AwaitingInvite_ExpiredMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Invite again.
-        /// </summary>
-        public static string AwaitingInvite_InviteAgainButton {
-            get {
-                return ResourceManager.GetString("AwaitingInvite_InviteAgainButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a This player is in a match right now.
         /// </summary>
         public static string AwaitingInvite_RecipientInMatchMessage {
@@ -309,24 +273,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string AwaitingInvite_RecipientRejectedMessage {
             get {
                 return ResourceManager.GetString("AwaitingInvite_RecipientRejectedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Waiting for response.
-        /// </summary>
-        public static string AwaitingInvite_TitleText {
-            get {
-                return ResourceManager.GetString("AwaitingInvite_TitleText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Waiting for {0} to respond....
-        /// </summary>
-        public static string AwaitingInvite_WaitingMessage {
-            get {
-                return ResourceManager.GetString("AwaitingInvite_WaitingMessage", resourceCulture);
             }
         }
         
@@ -408,6 +354,24 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string AwaitingVerification_VerifiedButton {
             get {
                 return ResourceManager.GetString("AwaitingVerification_VerifiedButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The request could not be completed. Try again later.
+        /// </summary>
+        public static string Block_ErrorMessage {
+            get {
+                return ResourceManager.GetString("Block_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a This player cannot be blocked.
+        /// </summary>
+        public static string Block_PlayerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("Block_PlayerUnavailableMessage", resourceCulture);
             }
         }
         
@@ -880,15 +844,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Retry.
-        /// </summary>
-        public static string Common_RetryButton {
-            get {
-                return ResourceManager.GetString("Common_RetryButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Search.
         /// </summary>
         public static string Common_SearchButton {
@@ -1078,15 +1033,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Are you sure you want to lift this account&apos;s suspension?.
-        /// </summary>
-        public static string Dialog_ConfirmReactivateAccountMessage {
-            get {
-                return ResourceManager.GetString("Dialog_ConfirmReactivateAccountMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Do you want to reject the request from {0}?.
         /// </summary>
         public static string Dialog_ConfirmRejectRequestMessageFormat {
@@ -1119,15 +1065,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Dialog_ConfirmUnblockMessageFormat {
             get {
                 return ResourceManager.GetString("Dialog_ConfirmUnblockMessageFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a No se pudo conectar con la base de datos. Intenta de nuevo más tarde..
-        /// </summary>
-        public static string Dialog_DatabaseAccessErrorMessage {
-            get {
-                return ResourceManager.GetString("Dialog_DatabaseAccessErrorMessage", resourceCulture);
             }
         }
         
@@ -1393,30 +1330,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Welcome to Cribbage Royale.
-        ///
-        ///Your verification code is: {0}
-        ///
-        ///Enter it in the application to activate your account. The code expires in 24 hours.
-        ///
-        ///If you did not create this account, ignore this message..
-        /// </summary>
-        public static string Email_VerificationBodyFormat {
-            get {
-                return ResourceManager.GetString("Email_VerificationBodyFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Verification code - Cribbage Royale.
-        /// </summary>
-        public static string Email_VerificationSubject {
-            get {
-                return ResourceManager.GetString("Email_VerificationSubject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Accept.
         /// </summary>
         public static string FriendRequests_AcceptButton {
@@ -1557,6 +1470,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Friends_AddFriendButton {
             get {
                 return ResourceManager.GetString("Friends_AddFriendButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Blocked players
+        /// </summary>
+        public static string Friends_BlockedPlayersButton {
+            get {
+                return ResourceManager.GetString("Friends_BlockedPlayersButton", resourceCulture);
             }
         }
         
@@ -2875,150 +2797,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Connected.
-        /// </summary>
-        public static string MatchInfo_ConnectedStatus {
-            get {
-                return ResourceManager.GetString("MatchInfo_ConnectedStatus", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Count.
-        /// </summary>
-        public static string MatchInfo_CountLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_CountLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Cut card.
-        /// </summary>
-        public static string MatchInfo_CutCardLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_CutCardLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Dealer.
-        /// </summary>
-        public static string MatchInfo_DealerLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_DealerLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Hand.
-        /// </summary>
-        public static string MatchInfo_HandLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_HandLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Opponent&apos;s cards.
-        /// </summary>
-        public static string MatchInfo_OpponentCardsLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_OpponentCardsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Opponent.
-        /// </summary>
-        public static string MatchInfo_OpponentLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_OpponentLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Opponent status.
-        /// </summary>
-        public static string MatchInfo_OpponentStatusLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_OpponentStatusLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Reconnecting.
-        /// </summary>
-        public static string MatchInfo_ReconnectingStatus {
-            get {
-                return ResourceManager.GetString("MatchInfo_ReconnectingStatus", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Report player.
-        /// </summary>
-        public static string MatchInfo_ReportPlayerButton {
-            get {
-                return ResourceManager.GetString("MatchInfo_ReportPlayerButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Score.
-        /// </summary>
-        public static string MatchInfo_ScoreLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_ScoreLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a {0} s.
-        /// </summary>
-        public static string MatchInfo_SecondsFormat {
-            get {
-                return ResourceManager.GetString("MatchInfo_SecondsFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Skill level.
-        /// </summary>
-        public static string MatchInfo_SkillLevelLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_SkillLevelLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Showing the last known state of the match.
-        /// </summary>
-        public static string MatchInfo_StaleStateWarning {
-            get {
-                return ResourceManager.GetString("MatchInfo_StaleStateWarning", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Match information.
-        /// </summary>
-        public static string MatchInfo_TitleText {
-            get {
-                return ResourceManager.GetString("MatchInfo_TitleText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Turn time.
-        /// </summary>
-        public static string MatchInfo_TurnTimeLabel {
-            get {
-                return ResourceManager.GetString("MatchInfo_TurnTimeLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Accept.
         /// </summary>
         public static string MatchInvite_AcceptButton {
@@ -3577,6 +3355,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a This player&apos;s profile is not available..
+        /// </summary>
+        public static string PublicProfile_PlayerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("PublicProfile_PlayerUnavailableMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Busca una cadena traducida similar a Report player.
         /// </summary>
         public static string PublicProfile_ReportButton {
@@ -3739,15 +3526,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The database could not be reached. Please try again in a few minutes.
-        /// </summary>
-        public static string Register_DatabaseErrorMessage {
-            get {
-                return ResourceManager.GetString("Register_DatabaseErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a An account already exists with this email address.
         /// </summary>
         public static string Register_EmailAlreadyRegisteredMessage {
@@ -3874,6 +3652,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a The server could not be reached. Please try again in a few minutes.
+        /// </summary>
+        public static string Registration_ServerErrorMessage {
+            get {
+                return ResourceManager.GetString("Registration_ServerErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Comentario adicional (opcional).
         /// </summary>
         public static string ReportPlayer_CommentLabel {
@@ -3897,6 +3684,33 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string ReportPlayer_MissingReasonMessage {
             get {
                 return ResourceManager.GetString("ReportPlayer_MissingReasonMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The comment cannot be longer than 500 characters..
+        /// </summary>
+        public static string ReportPlayer_CommentTooLongMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_CommentTooLongMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The report could not be sent. Try again later..
+        /// </summary>
+        public static string ReportPlayer_ErrorMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a This player cannot be reported..
+        /// </summary>
+        public static string ReportPlayer_PlayerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_PlayerUnavailableMessage", resourceCulture);
             }
         }
         
@@ -4149,105 +3963,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string ResetPassword_Title {
             get {
                 return ResourceManager.GetString("ResetPassword_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Abandon match.
-        /// </summary>
-        public static string ResumeMatch_AbandonButton {
-            get {
-                return ResourceManager.GetString("ResumeMatch_AbandonButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a If you abandon, the match will be recorded as a defeat. Do you want to continue?.
-        /// </summary>
-        public static string ResumeMatch_AbandonConfirmMessage {
-            get {
-                return ResourceManager.GetString("ResumeMatch_AbandonConfirmMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The abandonment could not be recorded. Please try again.
-        /// </summary>
-        public static string ResumeMatch_AbandonErrorMessage {
-            get {
-                return ResourceManager.GetString("ResumeMatch_AbandonErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a This match has already ended.
-        /// </summary>
-        public static string ResumeMatch_AlreadyConcludedMessage {
-            get {
-                return ResourceManager.GetString("ResumeMatch_AlreadyConcludedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a You have no unfinished matches.
-        /// </summary>
-        public static string ResumeMatch_NoMatchMessage {
-            get {
-                return ResourceManager.GetString("ResumeMatch_NoMatchMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a We could not recover your match at this time.
-        /// </summary>
-        public static string ResumeMatch_RecoverErrorMessage {
-            get {
-                return ResourceManager.GetString("ResumeMatch_RecoverErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Resume.
-        /// </summary>
-        public static string ResumeMatch_ResumeButton {
-            get {
-                return ResourceManager.GetString("ResumeMatch_ResumeButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Unfinished match.
-        /// </summary>
-        public static string ResumeMatch_TitleText {
-            get {
-                return ResourceManager.GetString("ResumeMatch_TitleText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a You have an unfinished match against {0}, with score {1} - {2}.
-        /// </summary>
-        public static string ResumeMatch_UnfinishedMatchMessage {
-            get {
-                return ResourceManager.GetString("ResumeMatch_UnfinishedMatchMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Your Cribbage Royale account was suspended.
-        /// </summary>
-        public static string SanctionEmail_Subject {
-            get {
-                return ResourceManager.GetString("SanctionEmail_Subject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Your account was suspended for the following reason: {0}. It will be reactivated on {1}..
-        /// </summary>
-        public static string SanctionEmail_TemporaryBodyFormat {
-            get {
-                return ResourceManager.GetString("SanctionEmail_TemporaryBodyFormat", resourceCulture);
             }
         }
         
@@ -4635,249 +4350,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string StartMenu_Version {
             get {
                 return ResourceManager.GetString("StartMenu_Version", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Date.
-        /// </summary>
-        public static string SupportPanel_DateColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_DateColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Pending reports.
-        /// </summary>
-        public static string SupportPanel_PendingReportsHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_PendingReportsHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Reactivate.
-        /// </summary>
-        public static string SupportPanel_ReactivateColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_ReactivateColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Reason.
-        /// </summary>
-        public static string SupportPanel_ReasonColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_ReasonColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Reported player.
-        /// </summary>
-        public static string SupportPanel_ReportedColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_ReportedColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Reported by.
-        /// </summary>
-        public static string SupportPanel_ReporterColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_ReporterColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Review.
-        /// </summary>
-        public static string SupportPanel_ReviewButton {
-            get {
-                return ResourceManager.GetString("SupportPanel_ReviewButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Review.
-        /// </summary>
-        public static string SupportPanel_ReviewColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_ReviewColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Suspended accounts.
-        /// </summary>
-        public static string SupportPanel_SuspendedAccountsHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_SuspendedAccountsHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Suspended until.
-        /// </summary>
-        public static string SupportPanel_SuspendedUntilColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_SuspendedUntilColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Support panel.
-        /// </summary>
-        public static string SupportPanel_Title {
-            get {
-                return ResourceManager.GetString("SupportPanel_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Username.
-        /// </summary>
-        public static string SupportPanel_UsernameColumnHeader {
-            get {
-                return ResourceManager.GetString("SupportPanel_UsernameColumnHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a This account is already suspended until {0}.
-        /// </summary>
-        public static string SuspendAccount_AlreadySuspendedMessage {
-            get {
-                return ResourceManager.GetString("SuspendAccount_AlreadySuspendedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Apply.
-        /// </summary>
-        public static string SuspendAccount_ApplyButton {
-            get {
-                return ResourceManager.GetString("SuspendAccount_ApplyButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The sanction could not be applied. Please try again in a few minutes.
-        /// </summary>
-        public static string SuspendAccount_ApplyErrorMessage {
-            get {
-                return ResourceManager.GetString("SuspendAccount_ApplyErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a 1 day.
-        /// </summary>
-        public static string SuspendAccount_Duration1Day {
-            get {
-                return ResourceManager.GetString("SuspendAccount_Duration1Day", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a 30 days.
-        /// </summary>
-        public static string SuspendAccount_Duration30Days {
-            get {
-                return ResourceManager.GetString("SuspendAccount_Duration30Days", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a 3 days.
-        /// </summary>
-        public static string SuspendAccount_Duration3Days {
-            get {
-                return ResourceManager.GetString("SuspendAccount_Duration3Days", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a 7 days.
-        /// </summary>
-        public static string SuspendAccount_Duration7Days {
-            get {
-                return ResourceManager.GetString("SuspendAccount_Duration7Days", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Duration.
-        /// </summary>
-        public static string SuspendAccount_DurationLabel {
-            get {
-                return ResourceManager.GetString("SuspendAccount_DurationLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The sanction was applied. The notification email will be sent shortly.
-        /// </summary>
-        public static string SuspendAccount_EmailPendingMessage {
-            get {
-                return ResourceManager.GetString("SuspendAccount_EmailPendingMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Modify duration.
-        /// </summary>
-        public static string SuspendAccount_ModifyDurationButton {
-            get {
-                return ResourceManager.GetString("SuspendAccount_ModifyDurationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Reactivate account.
-        /// </summary>
-        public static string SuspendAccount_ReactivateButton {
-            get {
-                return ResourceManager.GetString("SuspendAccount_ReactivateButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Sanction reason.
-        /// </summary>
-        public static string SuspendAccount_ReasonLabel {
-            get {
-                return ResourceManager.GetString("SuspendAccount_ReasonLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Account suspended successfully.
-        /// </summary>
-        public static string SuspendAccount_SuccessMessage {
-            get {
-                return ResourceManager.GetString("SuspendAccount_SuccessMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Suspend account.
-        /// </summary>
-        public static string SuspendAccount_Title {
-            get {
-                return ResourceManager.GetString("SuspendAccount_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Player: {0}.
-        /// </summary>
-        public static string SuspendAccount_UsernameFormat {
-            get {
-                return ResourceManager.GetString("SuspendAccount_UsernameFormat", resourceCulture);
             }
         }
         
@@ -5364,15 +4836,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string VerifyAccount_CodeResentFormat {
             get {
                 return ResourceManager.GetString("VerifyAccount_CodeResentFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The database could not be reached. Please try again in a few minutes.
-        /// </summary>
-        public static string VerifyAccount_DatabaseErrorMessage {
-            get {
-                return ResourceManager.GetString("VerifyAccount_DatabaseErrorMessage", resourceCulture);
             }
         }
         

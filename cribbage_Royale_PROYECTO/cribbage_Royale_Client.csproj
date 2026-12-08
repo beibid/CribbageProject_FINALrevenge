@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\EntityFramework.6.5.2\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -38,15 +37,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="BCrypt-Net-Next, Version=4.2.0.0, Culture=neutral, PublicKeyToken=1e11be04b6288443, processorArchitecture=MSIL">
-      <HintPath>..\packages\BCrypt.Net-Next.4.2.0\lib\net48\BCrypt-Net-Next.dll</HintPath>
-    </Reference>
-    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
-    </Reference>
-    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
-    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.10.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
@@ -124,16 +114,17 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Localization\BlockMessages.cs" />
     <Compile Include="Localization\ChatMessages.cs" />
     <Compile Include="Localization\FriendRequestMessages.cs" />
     <Compile Include="Localization\InvitationMessages.cs" />
     <Compile Include="Localization\LanguageManager.cs" />
     <Compile Include="Localization\ProfileMessages.cs" />
+    <Compile Include="Localization\RegistrationMessages.cs" />
+    <Compile Include="Localization\ReportMessages.cs" />
     <Compile Include="Logging\ApplicationLogging.cs" />
-    <Compile Include="Mail\EmailSender.cs" />
-    <Compile Include="Mail\SanctionEmailSender.cs" />
-    <Compile Include="Mail\VerificationEmailSender.cs" />
     <Compile Include="Models\AvatarImage.cs" />
+    <Compile Include="Models\BlockedPlayerItem.cs" />
     <Compile Include="Models\BoardHoleItem.cs" />
     <Compile Include="Models\ChatMessageItem.cs" />
     <Compile Include="Models\FriendItem.cs" />
@@ -144,12 +135,16 @@
     <Compile Include="Models\PlayerItem.cs" />
     <Compile Include="Models\PlayerSearchItem.cs" />
     <Compile Include="Models\PlayingCardItem.cs" />
-    <Compile Include="Models\SessionKind.cs" />
+    <Compile Include="Models\ReportReasonItem.cs" />
+    <Compile Include="Models\ScoreboardItem.cs" />
+    <Compile Include="Models\VerificationNotice.cs" />
     <Compile Include="Properties\Langs\Lang.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Lang.resx</DependentUpon>
     </Compile>
+    <Compile Include="ServiceAccess\AccountRegistrationClient.cs" />
+    <Compile Include="ServiceAccess\BlockResult.cs" />
     <Compile Include="ServiceAccess\BusinessServiceInvoker.cs" />
     <Compile Include="ServiceAccess\ChannelCloser.cs" />
     <Compile Include="ServiceAccess\ChatMessageReceivedEventArgs.cs" />
@@ -170,11 +165,16 @@
     <Compile Include="ServiceAccess\MatchStartedEventArgs.cs" />
     <Compile Include="ServiceAccess\MatchStateChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\PendingFriendRequestsResult.cs" />
+    <Compile Include="ServiceAccess\PlayerBlockingClient.cs" />
     <Compile Include="ServiceAccess\PlayerProfileClient.cs" />
+    <Compile Include="ServiceAccess\PlayerReportClient.cs" />
     <Compile Include="ServiceAccess\PlayerSearchResult.cs" />
     <Compile Include="ServiceAccess\PlayerSessionClient.cs" />
     <Compile Include="ServiceAccess\PresenceChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\ProfileResult.cs" />
+    <Compile Include="ServiceAccess\RegistrationResult.cs" />
+    <Compile Include="ServiceAccess\PublicProfileResult.cs" />
+    <Compile Include="ServiceAccess\ReportResult.cs" />
     <Compile Include="ServiceAccess\ScoreboardResult.cs" />
     <Compile Include="ServiceAccess\ServiceFailureReason.cs" />
     <Compile Include="ServiceAccess\SessionRevokedEventArgs.cs" />
@@ -185,9 +185,6 @@
     <Compile Include="Session\CurrentSession.cs" />
     <Compile Include="Views\AddFriendPage.xaml.cs">
       <DependentUpon>AddFriendPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\AwaitingInviteResponsePage.xaml.cs">
-      <DependentUpon>AwaitingInviteResponsePage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\AwaitingVerificationPage.xaml.cs">
       <DependentUpon>AwaitingVerificationPage.xaml</DependentUpon>
@@ -207,17 +204,11 @@
     <Compile Include="Views\Dialogs\ChangePasswordDialogWindow.xaml.cs">
       <DependentUpon>ChangePasswordDialogWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Dialogs\MatchInformationDialogWindow.xaml.cs">
-      <DependentUpon>MatchInformationDialogWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\Dialogs\MatchInvitationDialogWindow.xaml.cs">
       <DependentUpon>MatchInvitationDialogWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Dialogs\MessageDialog.xaml.cs">
       <DependentUpon>MessageDialog.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\Dialogs\SuspendAccountDialogWindow.xaml.cs">
-      <DependentUpon>SuspendAccountDialogWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\EditProfilePage.xaml.cs">
       <DependentUpon>EditProfilePage.xaml</DependentUpon>
@@ -267,9 +258,6 @@
     <Compile Include="Views\ResetPasswordPage.xaml.cs">
       <DependentUpon>ResetPasswordPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\ResumeMatchPage.xaml.cs">
-      <DependentUpon>ResumeMatchPage.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\ScoreboardPage.xaml.cs">
       <DependentUpon>ScoreboardPage.xaml</DependentUpon>
     </Compile>
@@ -278,9 +266,6 @@
     </Compile>
     <Compile Include="Views\StartMenuPage.xaml.cs">
       <DependentUpon>StartMenuPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\SupportPanelPage.xaml.cs">
-      <DependentUpon>SupportPanelPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\TutorialPage.xaml.cs">
       <DependentUpon>TutorialPage.xaml</DependentUpon>
@@ -319,10 +304,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\AwaitingInviteResponsePage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\AwaitingVerificationPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -347,19 +328,11 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Dialogs\MatchInformationDialogWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\Dialogs\MatchInvitationDialogWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Dialogs\MessageDialog.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\Dialogs\SuspendAccountDialogWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -427,10 +400,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\ResumeMatchPage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\ScoreboardPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -440,10 +409,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\StartMenuPage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\SupportPanelPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -502,12 +467,6 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <None Include="AppSettings.config">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="ConnectionStrings.config">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -532,22 +491,15 @@
       <Project>{5568171d-f908-4f13-9c43-2c6d5aa9bcde}</Project>
       <Name>cribbage_Royale_Contracts</Name>
     </ProjectReference>
-    <ProjectReference Include="..\cribbage_Royale_DataAccess\cribbage_Royale_DataAccess.csproj">
-      <Project>{2e1f779a-5e40-468e-a457-ad861d63c8fa}</Project>
-      <Name>cribbage_Royale_DataAccess</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>Este proyecto hace referencia a los paquetes NuGet que faltan en este equipo. Use la restauración de paquetes NuGet para descargarlos. Para obtener más información, consulte http://go.microsoft.com/fwlink/?LinkID=322105. El archivo que falta es {0}.</ErrorText>
     </PropertyGroup>
-    <Error Condition="!Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.2\build\EntityFramework.props'))" />
-    <Error Condition="!Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.2\build\EntityFramework.targets'))" />
     <Error Condition="!Exists('..\packages\Serilog.4.4.0\build\Serilog.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Serilog.4.4.0\build\Serilog.targets'))" />
     <Error Condition="!Exists('..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets'))" />
   </Target>
-  <Import Project="..\packages\EntityFramework.6.5.2\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.targets')" />
   <Import Project="..\packages\Serilog.4.4.0\build\Serilog.targets" Condition="Exists('..\packages\Serilog.4.4.0\build\Serilog.targets')" />
   <Import Project="..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets" Condition="Exists('..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets')" />
 </Project>

@@ -1344,24 +1344,6 @@
 	<data name="Register_CancelConfirmationMessage" xml:space="preserve">
     <value>¿Seguro que desea cancelar el registro?</value>
   </data>
-	<data name="Register_DatabaseErrorMessage" xml:space="preserve">
-    <value>No se pudo acceder a la base de datos. Por favor intente nuevamente en unos minutos</value>
-  </data>
-	<data name="VerifyAccount_DatabaseErrorMessage" xml:space="preserve">
-    <value>No se pudo acceder a la base de datos. Por favor intente nuevamente en unos minutos</value>
-  </data>
-	<data name="Email_VerificationSubject" xml:space="preserve">
-    <value>Código de verificación - Cribbage Royale</value>
-  </data>
-	<data name="Email_VerificationBodyFormat" xml:space="preserve">
-    <value>Bienvenido a Cribbage Royale.
-
-Su código de verificación es: {0}
-
-Ingréselo en la aplicación para activar su cuenta. El código vence en 24 horas.
-
-Si usted no creó esta cuenta, ignore este mensaje.</value>
-  </data>
 	<data name="Lobby_LevelFormat" xml:space="preserve">
     <value>Nivel {0}</value>
   </data>
@@ -1379,96 +1361,6 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
   </data>
 	<data name="Register_SuccessMessage" xml:space="preserve">
     <value>Cuenta creada exitosamente</value>
-  </data>
-	<data name="SuspendAccount_Title" xml:space="preserve">
-    <value>Suspender cuenta</value>
-  </data>
-	<data name="SuspendAccount_UsernameFormat" xml:space="preserve">
-    <value>Jugador: {0}</value>
-  </data>
-	<data name="SuspendAccount_ReasonLabel" xml:space="preserve">
-    <value>Motivo de la sanción</value>
-  </data>
-	<data name="SuspendAccount_DurationLabel" xml:space="preserve">
-    <value>Vigencia</value>
-  </data>
-	<data name="SuspendAccount_ApplyButton" xml:space="preserve">
-    <value>Aplicar</value>
-  </data>
-	<data name="SuspendAccount_ModifyDurationButton" xml:space="preserve">
-    <value>Modificar vigencia</value>
-  </data>
-	<data name="SuspendAccount_ReactivateButton" xml:space="preserve">
-    <value>Reactivar cuenta</value>
-  </data>
-	<data name="SuspendAccount_Duration1Day" xml:space="preserve">
-    <value>1 día</value>
-  </data>
-	<data name="SuspendAccount_Duration3Days" xml:space="preserve">
-    <value>3 días</value>
-  </data>
-	<data name="SuspendAccount_Duration7Days" xml:space="preserve">
-    <value>7 días</value>
-  </data>
-	<data name="SuspendAccount_Duration30Days" xml:space="preserve">
-    <value>30 días</value>
-  </data>
-	<data name="SuspendAccount_AlreadySuspendedMessage" xml:space="preserve">
-    <value>Esta cuenta ya está suspendida hasta el {0}</value>
-  </data>
-	<data name="SuspendAccount_ApplyErrorMessage" xml:space="preserve">
-    <value>No se pudo aplicar la sanción. Por favor intente nuevamente en unos minutos</value>
-  </data>
-	<data name="SuspendAccount_EmailPendingMessage" xml:space="preserve">
-    <value>La sanción se aplicó. El correo de notificación se enviará en breve</value>
-  </data>
-	<data name="SuspendAccount_SuccessMessage" xml:space="preserve">
-    <value>Cuenta suspendida exitosamente</value>
-  </data>
-	<data name="SanctionEmail_Subject" xml:space="preserve">
-    <value>Tu cuenta de Cribbage Royale fue suspendida</value>
-  </data>
-	<data name="SanctionEmail_TemporaryBodyFormat" xml:space="preserve">
-    <value>Tu cuenta fue suspendida por el siguiente motivo: {0}. Se reactivará el {1}.</value>
-  </data>
-	<data name="Dialog_ConfirmReactivateAccountMessage" xml:space="preserve">
-    <value>¿Seguro que desea retirar la suspensión de esta cuenta?</value>
-  </data>
-	<data name="SupportPanel_Title" xml:space="preserve">
-    <value>Panel de soporte</value>
-  </data>
-	<data name="SupportPanel_PendingReportsHeader" xml:space="preserve">
-    <value>Reportes pendientes</value>
-  </data>
-	<data name="SupportPanel_SuspendedAccountsHeader" xml:space="preserve">
-    <value>Cuentas suspendidas</value>
-  </data>
-	<data name="SupportPanel_ReportedColumnHeader" xml:space="preserve">
-    <value>Jugador reportado</value>
-  </data>
-	<data name="SupportPanel_ReporterColumnHeader" xml:space="preserve">
-    <value>Reportado por</value>
-  </data>
-	<data name="SupportPanel_ReasonColumnHeader" xml:space="preserve">
-    <value>Motivo</value>
-  </data>
-	<data name="SupportPanel_DateColumnHeader" xml:space="preserve">
-    <value>Fecha</value>
-  </data>
-	<data name="SupportPanel_ReviewColumnHeader" xml:space="preserve">
-    <value>Revisar</value>
-  </data>
-	<data name="SupportPanel_ReviewButton" xml:space="preserve">
-    <value>Revisar</value>
-  </data>
-	<data name="SupportPanel_UsernameColumnHeader" xml:space="preserve">
-    <value>Nombre de usuario</value>
-  </data>
-	<data name="SupportPanel_SuspendedUntilColumnHeader" xml:space="preserve">
-    <value>Suspendida hasta</value>
-  </data>
-	<data name="SupportPanel_ReactivateColumnHeader" xml:space="preserve">
-    <value>Reactivar</value>
   </data>
 	<data name="BlockedPlayers_Title" xml:space="preserve">
     <value>Jugadores bloqueados</value>
@@ -1530,6 +1422,9 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
 	<data name="PublicProfile_BlockButton" xml:space="preserve">
     <value>Bloquear</value>
   </data>
+	<data name="PublicProfile_PlayerUnavailableMessage" xml:space="preserve">
+    <value>El perfil de este jugador no está disponible.</value>
+  </data>
 	<data name="PublicProfile_ReportButton" xml:space="preserve">
     <value>Reportar jugador</value>
   </data>
@@ -1569,9 +1464,6 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
 	<data name="Dialog_PlayerBlockedMessage" xml:space="preserve">
     <value>Jugador bloqueado</value>
   </data>
-	<data name="Dialog_DatabaseAccessErrorMessage" xml:space="preserve">
-    <value>No se pudo conectar con la base de datos. Intenta de nuevo más tarde.</value>
-  </data>
 	<data name="ReportPlayer_Title" xml:space="preserve">
     <value>Reportar jugador</value>
   </data>
@@ -1583,6 +1475,18 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
   </data>
 	<data name="ReportPlayer_ReasonMisconduct" xml:space="preserve">
     <value>Conducta indebida</value>
+  </data>
+	<data name="ReportPlayer_CommentTooLongMessage" xml:space="preserve">
+    <value>El comentario no puede tener más de 500 caracteres.</value>
+  </data>
+	<data name="ReportPlayer_ErrorMessage" xml:space="preserve">
+    <value>No se pudo enviar el reporte. Intenta de nuevo más tarde.</value>
+  </data>
+	<data name="ReportPlayer_PlayerUnavailableMessage" xml:space="preserve">
+    <value>No se puede reportar a este jugador.</value>
+  </data>
+	<data name="Registration_ServerErrorMessage" xml:space="preserve">
+    <value>No se pudo conectar con el servidor. Por favor intente nuevamente en unos minutos.</value>
   </data>
 	<data name="ReportPlayer_ReasonCheating" xml:space="preserve">
     <value>Sospecha de trampa</value>
@@ -1608,84 +1512,6 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
 	<data name="ReportPlayer_SuccessMessageFormat" xml:space="preserve">
     <value>Reporte enviado. Tu folio es {0}.</value>
   </data>
-	<data name="Common_RetryButton" xml:space="preserve">
-    <value>Reintentar</value>
-  </data>
-	<data name="ResumeMatch_TitleText" xml:space="preserve">
-    <value>Partida sin terminar</value>
-  </data>
-	<data name="ResumeMatch_UnfinishedMatchMessage" xml:space="preserve">
-    <value>Tiene una partida sin terminar contra {0}, con marcador {1} - {2}</value>
-  </data>
-	<data name="ResumeMatch_ResumeButton" xml:space="preserve">
-    <value>Reanudar</value>
-  </data>
-	<data name="ResumeMatch_AbandonButton" xml:space="preserve">
-    <value>Abandonar partida</value>
-  </data>
-	<data name="ResumeMatch_NoMatchMessage" xml:space="preserve">
-    <value>No tiene ninguna partida sin terminar</value>
-  </data>
-	<data name="ResumeMatch_RecoverErrorMessage" xml:space="preserve">
-    <value>No pudimos recuperar su partida en este momento</value>
-  </data>
-	<data name="ResumeMatch_AbandonConfirmMessage" xml:space="preserve">
-    <value>Si abandona, la partida se registrará como derrota. ¿Desea continuar?</value>
-  </data>
-	<data name="ResumeMatch_AlreadyConcludedMessage" xml:space="preserve">
-    <value>Esta partida ya terminó</value>
-  </data>
-	<data name="ResumeMatch_AbandonErrorMessage" xml:space="preserve">
-    <value>No se pudo registrar el abandono. Intente nuevamente</value>
-  </data>
-	<data name="MatchInfo_TitleText" xml:space="preserve">
-    <value>Información de la partida</value>
-  </data>
-	<data name="MatchInfo_OpponentLabel" xml:space="preserve">
-    <value>Rival</value>
-  </data>
-	<data name="MatchInfo_SkillLevelLabel" xml:space="preserve">
-    <value>Nivel de habilidad</value>
-  </data>
-	<data name="MatchInfo_ScoreLabel" xml:space="preserve">
-    <value>Marcador</value>
-  </data>
-	<data name="MatchInfo_HandLabel" xml:space="preserve">
-    <value>Mano</value>
-  </data>
-	<data name="MatchInfo_DealerLabel" xml:space="preserve">
-    <value>Repartidor</value>
-  </data>
-	<data name="MatchInfo_CutCardLabel" xml:space="preserve">
-    <value>Carta de corte</value>
-  </data>
-	<data name="MatchInfo_CountLabel" xml:space="preserve">
-    <value>Conteo</value>
-  </data>
-	<data name="MatchInfo_OpponentCardsLabel" xml:space="preserve">
-    <value>Cartas del rival</value>
-  </data>
-	<data name="MatchInfo_TurnTimeLabel" xml:space="preserve">
-    <value>Tiempo de turno</value>
-  </data>
-	<data name="MatchInfo_OpponentStatusLabel" xml:space="preserve">
-    <value>Estado del rival</value>
-  </data>
-	<data name="MatchInfo_ConnectedStatus" xml:space="preserve">
-    <value>Conectado</value>
-  </data>
-	<data name="MatchInfo_ReconnectingStatus" xml:space="preserve">
-    <value>Reconectando</value>
-  </data>
-	<data name="MatchInfo_StaleStateWarning" xml:space="preserve">
-    <value>Mostrando el último estado conocido de la partida</value>
-  </data>
-	<data name="MatchInfo_ReportPlayerButton" xml:space="preserve">
-    <value>Reportar jugador</value>
-  </data>
-	<data name="MatchInfo_SecondsFormat" xml:space="preserve">
-    <value>{0} s</value>
-  </data>
 	<data name="MatchInvite_TitleText" xml:space="preserve">
     <value>Invitación a partida</value>
   </data>
@@ -1707,21 +1533,6 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
 	<data name="MatchInvite_GoToMatchButton" xml:space="preserve">
     <value>Ir a mi partida</value>
   </data>
-	<data name="AwaitingInvite_TitleText" xml:space="preserve">
-    <value>Esperando respuesta</value>
-  </data>
-	<data name="AwaitingInvite_WaitingMessage" xml:space="preserve">
-    <value>Esperando la respuesta de {0}...</value>
-  </data>
-	<data name="AwaitingInvite_CancelButton" xml:space="preserve">
-    <value>Cancelar invitación</value>
-  </data>
-	<data name="AwaitingInvite_BackButton" xml:space="preserve">
-    <value>Volver</value>
-  </data>
-	<data name="AwaitingInvite_InviteAgainButton" xml:space="preserve">
-    <value>Invitar de nuevo</value>
-  </data>
 	<data name="AwaitingInvite_RecipientInMatchMessage" xml:space="preserve">
     <value>Este jugador está en una partida en este momento</value>
   </data>
@@ -1733,9 +1544,6 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
   </data>
 	<data name="AwaitingInvite_RecipientRejectedMessage" xml:space="preserve">
     <value>{0} no puede jugar en este momento</value>
-  </data>
-	<data name="AwaitingInvite_ExpiredMessage" xml:space="preserve">
-    <value>La invitación expiró sin respuesta</value>
   </data>
 	<data name="Scoreboard_ConnectionErrorMessage" xml:space="preserve">
     <value>No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</value>
@@ -1925,5 +1733,14 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
   </data>
 	<data name="Profile_ServerUnavailableMessage" xml:space="preserve">
     <value>No se pudo conectar con el servidor. Intenta de nuevo en un momento.</value>
+  </data>
+	<data name="Block_ErrorMessage" xml:space="preserve">
+    <value>No se pudo completar la solicitud. Inténtalo más tarde.</value>
+  </data>
+	<data name="Block_PlayerUnavailableMessage" xml:space="preserve">
+    <value>No se puede bloquear a este jugador.</value>
+  </data>
+	<data name="Friends_BlockedPlayersButton" xml:space="preserve">
+    <value>Jugadores bloqueados</value>
   </data>
 </root>

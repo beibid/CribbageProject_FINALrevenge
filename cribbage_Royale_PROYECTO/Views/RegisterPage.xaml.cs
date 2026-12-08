@@ -1,34 +1,30 @@
 ﻿using System;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using cribbage_Royale_DataAccess.DataAccess;
-using cribbage_Royale_DataAccess.Models;
-using cribbage_Royale_PROYECTO.Logging;
-using cribbage_Royale_PROYECTO.Mail;
+using CribbageRoyale.Contracts.FaultContracts;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
-using CribbageRoyale.Exceptions;
-using Microsoft.Extensions.Logging;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
-    public partial class Register : Page
+    public partial class RegisterPage : Page
     {
         private const string UsernamePattern = @"^[A-Za-z0-9_]{3,16}$";
         private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
         private const int MinimumPasswordLength = 8;
 
-        private readonly UserRepository _userRepository = new UserRepository();
-        private readonly VerificationCodeRepository _verificationCodeRepository = new VerificationCodeRepository();
-        private readonly VerificationEmailSender _emailSender = new VerificationEmailSender();
-        private readonly ILogger _logger = ApplicationLogging.CreateLogger<Register>();
+        private readonly AccountRegistrationClient _registrationClient;
 
-        public Register()
+        public RegisterPage()
         {
             InitializeComponent();
+            _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             usernameTextBox.Focus();
         }
 
@@ -118,88 +114,56 @@ namespace cribbage_Royale_PROYECTO.Views
             NavigationService.Navigate(new AwaitingVerificationPage(GetEmail(), notice));
         }
 
-        private void ShowDatabaseError()
+        private VerificationNotice ResolveNotice(bool isCodeSent)
         {
-            MessageDialog.ShowError(Window.GetWindow(this), Lang.Register_DatabaseErrorMessage);
-        }
+            VerificationNotice notice = VerificationNotice.EmailNotSent;
 
-        private VerificationNotice SendCodeByEmail(string codeEmail)
-        {
-            VerificationNotice noticeCodeEmail = VerificationNotice.EmailNotSent;
-
-            if (_emailSender.SendVerificationCode(GetEmail(), codeEmail))
+            if (isCodeSent)
             {
-                noticeCodeEmail = VerificationNotice.CodeSent;
+                notice = VerificationNotice.CodeSent;
             }
 
-            return noticeCodeEmail;
+            return notice;
         }
 
-        private VerificationNotice DeliverCode(string codeEmail)
+        private void CompleteRegistration(bool isCodeSent)
         {
-            VerificationNotice noticeCodeEmail = VerificationNotice.EmailNotSent;
-
-            if (!string.IsNullOrEmpty(codeEmail))
-            {
-                noticeCodeEmail = SendCodeByEmail(codeEmail);
-            }
-
-            return noticeCodeEmail;
-        }
-
-        private void CompleteRegistration()
-        {
-            int userId = _userRepository.GetUserId(GetEmail());
-            string codeVerificationEmail = _verificationCodeRepository.CreateCode(
-                userId,
-                VerificationCodeRepository.AccountVerificationPurpose,
-                GetEmail());
-
-            VerificationNotice noticeRegistration = DeliverCode(codeVerificationEmail);
-
             MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Register_SuccessMessage);
-            ShowAwaitingVerificationPage(noticeRegistration);
+            ShowAwaitingVerificationPage(ResolveNotice(isCodeSent));
         }
 
-        private void ProcessRegistrationOutcome(RegistrationOutcome outcome)
+        private void ProcessRegistrationResult(RegistrationResult result)
         {
-            switch (outcome)
+            if (result.Succeeded)
             {
-                case RegistrationOutcome.Success:
-                    CompleteRegistration();
-                    break;
-                case RegistrationOutcome.EmailPendingVerification:
-                    ShowAwaitingVerificationPage(VerificationNotice.AccountAlreadyPending);
-                    break;
-                case RegistrationOutcome.EmailAlreadyRegistered:
-                    registerMessagePanel.ShowError(Lang.Register_EmailAlreadyRegisteredMessage);
-                    break;
-                case RegistrationOutcome.UsernameAlreadyTaken:
-                default:
-                    registerMessagePanel.ShowError(Lang.Register_UsernameAlreadyTakenMessage);
-                    break;
+                CompleteRegistration(result.IsCodeSent);
+            }
+            else if (result.Failure == RegistrationFailure.PendingVerification)
+            {
+                ShowAwaitingVerificationPage(VerificationNotice.AccountAlreadyPending);
+            }
+            else if (result.Reason == ServiceFailureReason.RequestRejected)
+            {
+                registerMessagePanel.ShowError(RegistrationMessages.Resolve(result));
+            }
+            else
+            {
+                MessageDialog.ShowError(Window.GetWindow(this), RegistrationMessages.Resolve(result));
             }
         }
 
-        private void SaveAccount()
+        private async Task SaveAccountAsync()
         {
-            try
-            {
-                RegistrationOutcome outcome = _userRepository.RegisterAccount(
-                    GetUsername(),
-                    GetEmail(),
-                    GetPassword());
+            RegistrationResult result = await _registrationClient.RegisterAccountAsync(
+                GetUsername(),
+                GetEmail(),
+                GetPassword(),
+                LanguageManager.CurrentCultureCode);
 
-                ProcessRegistrationOutcome(outcome);
-            }
-            catch (DataAccessException dataAccessException)
-            {
-                _logger.LogError(dataAccessException, "The account could not be registered.");
-                ShowDatabaseError();
-            }
+            ProcessRegistrationResult(result);
         }
 
-        private void RegisterButton_Click(object sender, RoutedEventArgs e)
+        private async void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             if (IsFormIncomplete())
             {
@@ -224,7 +188,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                SaveAccount();
+                await SaveAccountAsync();
             }
         }
 

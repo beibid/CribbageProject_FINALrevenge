@@ -1,44 +1,50 @@
 ﻿using System;
 using System.Data.Entity.Core;
+using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using cribbage_Royale_DataAccess.Models;
+using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
-    public class VerificationCodeRepository
+    public class VerificationCodeRepository : IVerificationCodeRepository
     {
         public const string AccountVerificationPurpose = "ACCOUNT_VERIFICATION";
         public const string PasswordResetPurpose = "PASSWORD_RESET";
         public const string EmailChangePurpose = "EMAIL_CHANGE";
 
-        private const string VerifiedAccountStatus = "VERIFIED";
         private const int CodeValidityHours = 24;
         private const int RandomByteCount = 4;
         private const int CodeUpperBound = 1000000;
         private const int PositiveValueMask = 0x7FFFFFFF;
         private const string CodeFormat = "D6";
         private const string HashByteSeparator = "-";
+        private const string CodeCreationFailureMessage = "The verification code could not be saved.";
+        private const string CodeValidationFailureMessage = "The verification code could not be validated.";
 
         public string CreateCode(int userId, string purpose, string email)
         {
-            string code = string.Empty;
+            string code;
 
             try
             {
                 code = SaveCode(userId, purpose, email);
             }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(CodeCreationFailureMessage, updateException);
+            }
             catch (EntityException entityException)
             {
-                Trace.WriteLine(entityException.Message);
+                throw new DataAccessException(CodeCreationFailureMessage, entityException);
             }
             catch (SqlException sqlException)
             {
-                Trace.WriteLine(sqlException.Message);
+                throw new DataAccessException(CodeCreationFailureMessage, sqlException);
             }
 
             return code;
@@ -52,15 +58,17 @@ namespace cribbage_Royale_DataAccess.DataAccess
             {
                 outcome = EvaluateAccount(email, code);
             }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(CodeValidationFailureMessage, updateException);
+            }
             catch (EntityException entityException)
             {
-                Trace.WriteLine(entityException.Message);
-                outcome = CodeValidationOutcome.DatabaseError;
+                throw new DataAccessException(CodeValidationFailureMessage, entityException);
             }
             catch (SqlException sqlException)
             {
-                Trace.WriteLine(sqlException.Message);
-                outcome = CodeValidationOutcome.DatabaseError;
+                throw new DataAccessException(CodeValidationFailureMessage, sqlException);
             }
 
             return outcome;
@@ -101,9 +109,13 @@ namespace cribbage_Royale_DataAccess.DataAccess
                 {
                     outcome = CodeValidationOutcome.InvalidCode;
                 }
-                else if (account.account_status == VerifiedAccountStatus)
+                else if (account.account_status == AccountStatus.Verified)
                 {
                     outcome = CodeValidationOutcome.AccountAlreadyVerified;
+                }
+                else if (account.account_status != AccountStatus.PendingVerification)
+                {
+                    outcome = CodeValidationOutcome.InvalidCode;
                 }
                 else
                 {
@@ -149,7 +161,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
             CribbageEntities context, account account, verification_code storedCode)
         {
             storedCode.used_at = DateTime.Now;
-            account.account_status = VerifiedAccountStatus;
+            account.account_status = AccountStatus.Verified;
             context.SaveChanges();
         }
 

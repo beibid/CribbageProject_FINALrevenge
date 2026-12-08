@@ -31,7 +31,8 @@
                      Style="{StaticResource FormTextBox}"
                      MinHeight="70"
                      TextWrapping="Wrap"
-                     AcceptsReturn="True" />
+                     AcceptsReturn="True"
+                     MaxLength="500" />
             <Button x:Name="submitReportButton"
                     Margin="0,24,0,0"
                     Style="{StaticResource PrimaryButton}"
