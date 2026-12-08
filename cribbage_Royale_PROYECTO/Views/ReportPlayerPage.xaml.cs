@@ -1,12 +1,10 @@
-﻿using cribbage_Royale_DataAccess.DataAccess;
-using CribbageRoyale.Contracts.DataContracts;
+﻿using CribbageRoyale.Contracts.DataContracts;
 using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Session;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -18,16 +16,14 @@ namespace cribbage_Royale_PROYECTO.Views
     public partial class ReportPlayerPage : Page
     {
         private readonly PlayerReportClient _reportClient;
-        private readonly BlockRepository _blockRepository;
-        private readonly UserRepository _userRepository;
+        private readonly PlayerBlockingClient _blockingClient;
         private readonly int _reportedAccountId;
 
         public ReportPlayerPage(int reportedAccountId, string reportedDisplayName)
         {
             InitializeComponent();
             _reportClient = ((App)Application.Current).PlayerReportClient;
-            _blockRepository = new BlockRepository();
-            _userRepository = new UserRepository();
+            _blockingClient = ((App)Application.Current).PlayerBlockingClient;
             _reportedAccountId = reportedAccountId;
             reportedUsernameTextBlock.Text = string.Format(Lang.ReportPlayer_ReportedUsernameFormat, reportedDisplayName);
             reasonComboBox.ItemsSource = BuildReasonItems();
@@ -66,7 +62,7 @@ namespace cribbage_Royale_PROYECTO.Views
                     CurrentSession.SessionToken,
                     BuildReport(selectedReason.Reason));
 
-                ProcessReportResult(result, alsoBlock);
+                await ProcessReportResultAsync(result, alsoBlock);
             }
         }
 
@@ -79,7 +75,7 @@ namespace cribbage_Royale_PROYECTO.Views
             return report;
         }
 
-        private void ProcessReportResult(ReportResult result, bool alsoBlock)
+        private async Task ProcessReportResultAsync(ReportResult result, bool alsoBlock)
         {
             if (result.Succeeded && result.Receipt.WasAlreadyReported)
             {
@@ -90,7 +86,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else if (result.Succeeded)
             {
-                CompleteReport(result.Receipt.Folio, alsoBlock);
+                await CompleteReportAsync(result.Receipt.Folio, alsoBlock);
             }
             else if (result.Reason == ServiceFailureReason.RequestRejected)
             {
@@ -102,27 +98,28 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
-        private void CompleteReport(string folio, bool alsoBlock)
+        private async Task CompleteReportAsync(string folio, bool alsoBlock)
         {
             if (alsoBlock)
             {
-                BlockReportedPlayer();
+                await BlockReportedPlayerAsync();
             }
+
             MessageDialog.ShowSuccess(
                 Window.GetWindow(this),
                 string.Format(CultureInfo.CurrentCulture, Lang.ReportPlayer_SuccessMessageFormat, folio));
             NavigationService.GoBack();
         }
 
-        private void BlockReportedPlayer()
+        private async Task BlockReportedPlayerAsync()
         {
-            try
+            BlockResult result = await _blockingClient.BlockPlayerAsync(
+                CurrentSession.SessionToken,
+                _reportedAccountId);
+
+            if (!result.Succeeded)
             {
-                _blockRepository.BlockPlayer(_userRepository.GetUserId(CurrentSession.Email), _reportedAccountId);
-            }
-            catch (Exception dataAccessException)
-            {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), BlockMessages.Resolve(result));
             }
         }
 

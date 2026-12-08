@@ -4,7 +4,8 @@
       xmlns:lang="clr-namespace:cribbage_Royale_PROYECTO.Properties.Langs"
       xmlns:messages="clr-namespace:cribbage_Royale_PROYECTO.Views.Messages"
       Title="{x:Static lang:Lang.BlockedPlayers_Title}"
-      Background="{StaticResource BackgroundBrush}">
+      Background="{StaticResource BackgroundBrush}"
+      Loaded="Page_Loaded">
     <Grid Margin="24">
         <StackPanel Width="600"
                     HorizontalAlignment="Center">
@@ -21,9 +22,9 @@
                     <DataGridTextColumn Header="{x:Static lang:Lang.BlockedPlayers_DisplayNameColumnHeader}"
                                          Binding="{Binding DisplayName}" />
                     <DataGridTextColumn Header="{x:Static lang:Lang.BlockedPlayers_UsernameColumnHeader}"
-                                         Binding="{Binding Username}" />
+                                         Binding="{Binding UserName}" />
                     <DataGridTextColumn Header="{x:Static lang:Lang.BlockedPlayers_DateColumnHeader}"
-                                         Binding="{Binding BlockDate}" />
+                                         Binding="{Binding BlockDateText}" />
                     <DataGridTemplateColumn Header="{x:Static lang:Lang.BlockedPlayers_UnblockColumnHeader}">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

@@ -1,3 +1,4 @@
+using System;
 using cribbage_Royale_DataAccess.DataAccess;
 using cribbage_Royale_DataAccess.Models;
 using CribbageRoyale.Contracts.DataContracts;
@@ -14,6 +15,27 @@ namespace CribbageRoyale.Server.Tests.Projection
         private const string TargetDisplayName = "Rival";
         private const long PendingRequestId = 55;
         private const string UnknownRelationshipStatus = "UNKNOWN";
+        private const int BlockYear = 2026;
+        private const int BlockMonth = 3;
+        private const int BlockDay = 14;
+
+        [TestMethod]
+        public void BuildBlockedPlayer_Summary_CopiesAccountAndConvertsDateToUtc()
+        {
+            DateTime blockDate = new DateTime(BlockYear, BlockMonth, BlockDay, 0, 0, 0, DateTimeKind.Local);
+            BlockedPlayerSummary summary = new BlockedPlayerSummary();
+            summary.AccountId = TargetAccountId;
+            summary.Username = TargetUserName;
+            summary.DisplayName = TargetDisplayName;
+            summary.BlockDate = blockDate;
+
+            BlockedPlayer blockedPlayer = RecordProjection.BuildBlockedPlayer(summary);
+
+            Assert.AreEqual(TargetAccountId, blockedPlayer.Account.AccountId);
+            Assert.AreEqual(TargetUserName, blockedPlayer.Account.UserName);
+            Assert.AreEqual(TargetDisplayName, blockedPlayer.Account.DisplayName);
+            Assert.AreEqual(blockDate.ToUniversalTime(), blockedPlayer.BlockedAtUtc);
+        }
 
         [TestMethod]
         public void BuildPublicProfile_Summary_CopiesAccount()

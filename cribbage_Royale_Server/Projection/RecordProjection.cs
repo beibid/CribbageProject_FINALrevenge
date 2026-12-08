@@ -37,6 +37,20 @@ namespace CribbageRoyale.Server.Projection
             return profile;
         }
 
+        public static BlockedPlayer BuildBlockedPlayer(BlockedPlayerSummary summary)
+        {
+            AccountReference account = new AccountReference();
+            account.AccountId = summary.AccountId;
+            account.UserName = summary.Username;
+            account.DisplayName = summary.DisplayName;
+
+            BlockedPlayer blockedPlayer = new BlockedPlayer();
+            blockedPlayer.Account = account;
+            blockedPlayer.BlockedAtUtc = ToUtc(summary.BlockDate);
+
+            return blockedPlayer;
+        }
+
         public static DateTime ToUtc(DateTime? localDate)
         {
             DateTime utcDate = DateTime.MinValue;

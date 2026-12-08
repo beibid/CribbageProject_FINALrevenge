@@ -112,6 +112,7 @@
     <Compile Include="DataAccess\InvitationStatus.cs" />
     <Compile Include="DataAccess\IScoreboardRepository.cs" />
     <Compile Include="DataAccess\IPlayerProfileRepository.cs" />
+    <Compile Include="DataAccess\IBlockRepository.cs" />
     <Compile Include="DataAccess\IReportRepository.cs" />
     <Compile Include="DataAccess\IUserRepository.cs" />
     <Compile Include="DataAccess\IVerificationCodeRepository.cs" />

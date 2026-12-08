@@ -25,6 +25,7 @@ namespace cribbage_Royale_PROYECTO
         private PlayerProfileClient _playerProfileClient;
         private PlayerReportClient _playerReportClient;
         private AccountRegistrationClient _accountRegistrationClient;
+        private PlayerBlockingClient _playerBlockingClient;
 
         public GameClientCallback SessionCallback
         {
@@ -81,6 +82,11 @@ namespace cribbage_Royale_PROYECTO
             get { return _accountRegistrationClient; }
         }
 
+        public PlayerBlockingClient PlayerBlockingClient
+        {
+            get { return _playerBlockingClient; }
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             _logger = ApplicationLogging.CreateLogger<App>();
@@ -97,6 +103,7 @@ namespace cribbage_Royale_PROYECTO
             CreatePlayerProfileClient();
             CreatePlayerReportClient();
             CreateAccountRegistrationClient();
+            CreatePlayerBlockingClient();
             base.OnStartup(e);
             _logger.LogInformation(
                 "The application started.");
@@ -161,6 +168,12 @@ namespace cribbage_Royale_PROYECTO
         {
             _accountRegistrationClient = new AccountRegistrationClient(
                 ApplicationLogging.CreateLogger<AccountRegistrationClient>());
+        }
+
+        private void CreatePlayerBlockingClient()
+        {
+            _playerBlockingClient = new PlayerBlockingClient(
+                ApplicationLogging.CreateLogger<PlayerBlockingClient>());
         }
 
         private void SessionCallback_ChatMessageArrived(object sender, ChatMessageReceivedEventArgs e)

@@ -1,9 +1,7 @@
-﻿using System;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using cribbage_Royale_DataAccess.DataAccess;
 using CribbageRoyale.Contracts.DataContracts;
 using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
@@ -15,8 +13,7 @@ namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class PublicProfilePage : Page
     {
-        private readonly BlockRepository _blockRepository;
-        private readonly UserRepository _userRepository;
+        private readonly PlayerBlockingClient _blockingClient;
         private readonly PlayerProfileClient _profileClient;
         private readonly FriendRequestsClient _friendRequestsClient;
         private readonly FriendListClient _friendListClient;
@@ -26,8 +23,7 @@ namespace cribbage_Royale_PROYECTO.Views
         public PublicProfilePage(int targetAccountId)
         {
             InitializeComponent();
-            _blockRepository = new BlockRepository();
-            _userRepository = new UserRepository();
+            _blockingClient = ((App)Application.Current).PlayerBlockingClient;
             _profileClient = ((App)Application.Current).PlayerProfileClient;
             _friendRequestsClient = ((App)Application.Current).FriendRequestsClient;
             _friendListClient = ((App)Application.Current).FriendListClient;
@@ -232,40 +228,55 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
+        private async Task ProcessBlockResultAsync(BlockResult result, string successMessage)
+        {
+            if (result.Succeeded)
+            {
+                MessageDialog.ShowSuccess(Window.GetWindow(this), successMessage);
+            }
+            else
+            {
+                MessageDialog.ShowError(Window.GetWindow(this), BlockMessages.Resolve(result));
+            }
+
+            await LoadProfileAsync();
+        }
+
         private async void BlockButton_Click(object sender, RoutedEventArgs e)
         {
-            bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmBlockMessageFormat, displayNameTextBlock.Text));
+            bool confirmed = MessageDialog.ShowConfirmation(
+                Window.GetWindow(this),
+                FormatPlayerMessage(Lang.Dialog_ConfirmBlockMessageFormat));
+
             if (confirmed)
             {
-                try
-                {
-                    _blockRepository.BlockPlayer(_userRepository.GetUserId(CurrentSession.Email), _targetAccountId);
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_PlayerBlockedMessage);
-                    await LoadProfileAsync();
-                }
-                catch (Exception dataAccessException)
-                {
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
-                }
+                BlockResult result = await _blockingClient.BlockPlayerAsync(
+                    CurrentSession.SessionToken,
+                    _targetAccountId);
+
+                await ProcessBlockResultAsync(result, Lang.Dialog_PlayerBlockedMessage);
             }
         }
 
         private async void UnblockButton_Click(object sender, RoutedEventArgs e)
         {
-            bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmUnblockMessageFormat, displayNameTextBlock.Text));
+            bool confirmed = MessageDialog.ShowConfirmation(
+                Window.GetWindow(this),
+                FormatPlayerMessage(Lang.Dialog_ConfirmUnblockMessageFormat));
+
             if (confirmed)
             {
-                try
-                {
-                    _blockRepository.UnblockPlayer(_userRepository.GetUserId(CurrentSession.Email), _targetAccountId);
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_UnblockSuccessMessage);
-                    await LoadProfileAsync();
-                }
-                catch (Exception dataAccessException)
-                {
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
-                }
+                BlockResult result = await _blockingClient.UnblockPlayerAsync(
+                    CurrentSession.SessionToken,
+                    _targetAccountId);
+
+                await ProcessBlockResultAsync(result, Lang.Dialog_UnblockSuccessMessage);
             }
+        }
+
+        private string FormatPlayerMessage(string messageFormat)
+        {
+            return string.Format(CultureInfo.CurrentCulture, messageFormat, displayNameTextBlock.Text);
         }
 
         private void ReportButton_Click(object sender, RoutedEventArgs e)

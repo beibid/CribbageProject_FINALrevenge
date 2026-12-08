@@ -124,6 +124,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Localization\BlockMessages.cs" />
     <Compile Include="Localization\ChatMessages.cs" />
     <Compile Include="Localization\FriendRequestMessages.cs" />
     <Compile Include="Localization\InvitationMessages.cs" />
@@ -135,6 +136,7 @@
     <Compile Include="Mail\EmailSender.cs" />
     <Compile Include="Mail\SanctionEmailSender.cs" />
     <Compile Include="Models\AvatarImage.cs" />
+    <Compile Include="Models\BlockedPlayerItem.cs" />
     <Compile Include="Models\BoardHoleItem.cs" />
     <Compile Include="Models\ChatMessageItem.cs" />
     <Compile Include="Models\FriendItem.cs" />
@@ -154,6 +156,7 @@
       <DependentUpon>Lang.resx</DependentUpon>
     </Compile>
     <Compile Include="ServiceAccess\AccountRegistrationClient.cs" />
+    <Compile Include="ServiceAccess\BlockResult.cs" />
     <Compile Include="ServiceAccess\BusinessServiceInvoker.cs" />
     <Compile Include="ServiceAccess\ChannelCloser.cs" />
     <Compile Include="ServiceAccess\ChatMessageReceivedEventArgs.cs" />
@@ -174,6 +177,7 @@
     <Compile Include="ServiceAccess\MatchStartedEventArgs.cs" />
     <Compile Include="ServiceAccess\MatchStateChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\PendingFriendRequestsResult.cs" />
+    <Compile Include="ServiceAccess\PlayerBlockingClient.cs" />
     <Compile Include="ServiceAccess\PlayerProfileClient.cs" />
     <Compile Include="ServiceAccess\PlayerReportClient.cs" />
     <Compile Include="ServiceAccess\PlayerSearchResult.cs" />

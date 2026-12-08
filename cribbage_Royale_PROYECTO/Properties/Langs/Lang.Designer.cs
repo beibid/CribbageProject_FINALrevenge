@@ -358,6 +358,24 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a The request could not be completed. Try again later.
+        /// </summary>
+        public static string Block_ErrorMessage {
+            get {
+                return ResourceManager.GetString("Block_ErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a This player cannot be blocked.
+        /// </summary>
+        public static string Block_PlayerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("Block_PlayerUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Blocked on.
         /// </summary>
         public static string BlockedPlayers_DateColumnHeader {
@@ -1470,6 +1488,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Friends_AddFriendButton {
             get {
                 return ResourceManager.GetString("Friends_AddFriendButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Blocked players
+        /// </summary>
+        public static string Friends_BlockedPlayersButton {
+            get {
+                return ResourceManager.GetString("Friends_BlockedPlayersButton", resourceCulture);
             }
         }
         

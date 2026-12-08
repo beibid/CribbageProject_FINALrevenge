@@ -1827,4 +1827,13 @@
 	<data name="Profile_ServerUnavailableMessage" xml:space="preserve">
     <value>The server could not be reached. Try again in a moment.</value>
   </data>
+	<data name="Block_ErrorMessage" xml:space="preserve">
+    <value>The request could not be completed. Try again later.</value>
+  </data>
+	<data name="Block_PlayerUnavailableMessage" xml:space="preserve">
+    <value>This player cannot be blocked.</value>
+  </data>
+	<data name="Friends_BlockedPlayersButton" xml:space="preserve">
+    <value>Blocked players</value>
+  </data>
 </root>

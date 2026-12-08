@@ -1827,4 +1827,13 @@
 	<data name="Profile_ServerUnavailableMessage" xml:space="preserve">
     <value>No se pudo conectar con el servidor. Intenta de nuevo en un momento.</value>
   </data>
+	<data name="Block_ErrorMessage" xml:space="preserve">
+    <value>No se pudo completar la solicitud. Inténtalo más tarde.</value>
+  </data>
+	<data name="Block_PlayerUnavailableMessage" xml:space="preserve">
+    <value>No se puede bloquear a este jugador.</value>
+  </data>
+	<data name="Friends_BlockedPlayersButton" xml:space="preserve">
+    <value>Jugadores bloqueados</value>
+  </data>
 </root>
