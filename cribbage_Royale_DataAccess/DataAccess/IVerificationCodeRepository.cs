@@ -7,5 +7,9 @@ namespace cribbage_Royale_DataAccess.DataAccess
         string CreateCode(int userId, string purpose, string email);
 
         CodeValidationOutcome ValidateAccountCode(string email, string code);
+
+        CodeValidationOutcome ResetPassword(string email, string code, string newPassword);
+
+        void DiscardUnusedCodes(int userId, string purpose);
     }
 }

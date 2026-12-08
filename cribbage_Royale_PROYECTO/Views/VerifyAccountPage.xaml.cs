@@ -6,6 +6,7 @@ using CribbageRoyale.Contracts.FaultContracts;
 using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
+using cribbage_Royale_PROYECTO.Views.Controls;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
@@ -13,6 +14,7 @@ namespace cribbage_Royale_PROYECTO.Views
     public partial class VerifyAccountPage : Page
     {
         private readonly AccountRegistrationClient _registrationClient;
+        private readonly ResendButtonCooldown _resendCooldown;
         private readonly string _email;
 
         public VerifyAccountPage(string email)
@@ -20,6 +22,7 @@ namespace cribbage_Royale_PROYECTO.Views
             InitializeComponent();
             _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             _email = email;
+            _resendCooldown = new ResendButtonCooldown(resendButton);
             ShowSubtitle();
             verificationCodeTextBox.Focus();
         }
@@ -117,9 +120,11 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private async void ResendButton_Click(object sender, RoutedEventArgs e)
         {
+            _resendCooldown.BeginRequest();
             RegistrationResult result = await _registrationClient.ResendVerificationCodeAsync(
                 _email,
                 LanguageManager.CurrentCultureCode);
+            _resendCooldown.EndRequest(result.Succeeded);
 
             ShowResendResult(result);
         }

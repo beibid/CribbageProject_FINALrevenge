@@ -7,6 +7,7 @@ using CribbageRoyale.Contracts.ServiceContracts;
 using CribbageRoyale.Exceptions;
 using CribbageRoyale.Server.Faults;
 using CribbageRoyale.Server.Mail;
+using CribbageRoyale.Server.Registration;
 using Microsoft.Extensions.Logging;
 
 namespace CribbageRoyale.Server.Services
@@ -19,23 +20,27 @@ namespace CribbageRoyale.Server.Services
         private const string PasswordPattern = @"^(?=.*[A-Za-z])(?=.*\d).{8,64}$";
         private const string CodePattern = @"^\d{6}$";
         private const int MaximumEmailLength = 254;
+        private const int UnknownAccountId = 0;
         private const string CodeQueryFailureMessage =
             "The verification code could not be processed. CorrelationId: {CorrelationId}.";
 
         private readonly IUserRepository _userRepository;
         private readonly IVerificationCodeRepository _codeRepository;
         private readonly IVerificationEmailSender _emailSender;
+        private readonly IVerificationCodeLimiter _codeLimiter;
         private readonly ILogger _logger;
 
         public AccountRegistrationService(
             IUserRepository userRepository,
             IVerificationCodeRepository codeRepository,
             IVerificationEmailSender emailSender,
+            IVerificationCodeLimiter codeLimiter,
             ILogger logger)
         {
             _userRepository = userRepository;
             _codeRepository = codeRepository;
             _emailSender = emailSender;
+            _codeLimiter = codeLimiter;
             _logger = logger;
         }
 
@@ -68,8 +73,11 @@ namespace CribbageRoyale.Server.Services
 
             try
             {
-                EnsureAccountAwaitsVerification(_userRepository.GetAccountStatus(_userRepository.GetUserId(email)));
-                EnsureCodeWasAccepted(_codeRepository.ValidateAccountCode(email, code));
+                int accountId = _userRepository.GetUserId(email);
+                EnsureAccountAwaitsVerification(_userRepository.GetAccountStatus(accountId));
+                CodeValidationOutcome outcome = _codeRepository.ValidateAccountCode(email, code);
+                RecordCodeOutcome(accountId, VerificationCodeRepository.AccountVerificationPurpose, outcome);
+                EnsureCodeWasAccepted(outcome);
             }
             catch (DataAccessException dataAccessException)
             {
@@ -105,14 +113,129 @@ namespace CribbageRoyale.Server.Services
             return wasSent;
         }
 
+        public void RequestPasswordReset(string email, string languageCode)
+        {
+            EnsureEmailIsValid(email);
+
+            try
+            {
+                int accountId = _userRepository.GetUserId(email);
+
+                if (_userRepository.GetAccountStatus(accountId) == AccountStatus.Verified)
+                {
+                    SendPasswordResetCode(accountId, email, languageCode);
+                }
+                else
+                {
+                    _logger.LogInformation("A password reset was requested for an email without a verified account.");
+                }
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                throw BuildServiceFault(
+                    dataAccessException,
+                    "The password reset code could not be created. CorrelationId: {CorrelationId}.");
+            }
+        }
+
+        public void ResetPassword(string email, string code, string newPassword)
+        {
+            EnsureEmailIsValid(email);
+            EnsureMatches(code, CodePattern, RegistrationFailure.InvalidCode);
+            EnsureMatches(newPassword, PasswordPattern, RegistrationFailure.InvalidPassword);
+
+            try
+            {
+                int accountId = _userRepository.GetUserId(email);
+                CodeValidationOutcome outcome = _codeRepository.ResetPassword(email, code, newPassword);
+
+                if (accountId != UnknownAccountId)
+                {
+                    RecordCodeOutcome(accountId, VerificationCodeRepository.PasswordResetPurpose, outcome);
+                }
+
+                EnsureCodeWasAccepted(outcome);
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                throw BuildServiceFault(
+                    dataAccessException,
+                    "The password could not be reset. CorrelationId: {CorrelationId}.");
+            }
+
+            _logger.LogInformation("A password was reset with a password reset code.");
+        }
+
+        private void SendPasswordResetCode(int accountId, string email, string languageCode)
+        {
+            if (_codeLimiter.RegisterCodeRequest(accountId, VerificationCodeRepository.PasswordResetPurpose))
+            {
+                string code = _codeRepository.CreateCode(
+                    accountId,
+                    VerificationCodeRepository.PasswordResetPurpose,
+                    email);
+
+                if (!_emailSender.SendPasswordResetCode(email, code, languageCode))
+                {
+                    _logger.LogWarning(
+                        "The password reset email could not be sent. AccountId: {AccountId}.",
+                        accountId);
+                }
+            }
+            else
+            {
+                LogEarlyCodeRequest(accountId);
+            }
+        }
+
         private bool SendNewCode(int accountId, string email, string languageCode)
         {
-            string code = _codeRepository.CreateCode(
-                accountId,
-                VerificationCodeRepository.AccountVerificationPurpose,
-                email);
+            bool wasSent = true;
 
-            return _emailSender.SendVerificationCode(email, code, languageCode);
+            if (_codeLimiter.RegisterCodeRequest(accountId, VerificationCodeRepository.AccountVerificationPurpose))
+            {
+                string code = _codeRepository.CreateCode(
+                    accountId,
+                    VerificationCodeRepository.AccountVerificationPurpose,
+                    email);
+                wasSent = _emailSender.SendVerificationCode(email, code, languageCode);
+            }
+            else
+            {
+                LogEarlyCodeRequest(accountId);
+            }
+
+            return wasSent;
+        }
+
+        private void LogEarlyCodeRequest(int accountId)
+        {
+            _logger.LogInformation(
+                "A code was requested before the waiting time ended, so none was sent. AccountId: {AccountId}.",
+                accountId);
+        }
+
+        private void RecordCodeOutcome(int accountId, string purpose, CodeValidationOutcome outcome)
+        {
+            if (outcome == CodeValidationOutcome.Valid)
+            {
+                _codeLimiter.ClearFailedAttempts(accountId, purpose);
+            }
+            else if (outcome == CodeValidationOutcome.InvalidCode)
+            {
+                RecordFailedAttempt(accountId, purpose);
+            }
+        }
+
+        private void RecordFailedAttempt(int accountId, string purpose)
+        {
+            if (_codeLimiter.RegisterFailedAttempt(accountId, purpose))
+            {
+                _codeRepository.DiscardUnusedCodes(accountId, purpose);
+                _logger.LogWarning(
+                    "The unused codes were discarded after too many failed attempts. AccountId: {AccountId}.",
+                    accountId);
+            }
         }
 
         private void EnsureMatches(string value, string pattern, RegistrationFailure failure)

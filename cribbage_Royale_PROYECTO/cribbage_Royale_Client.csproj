@@ -195,6 +195,7 @@
     <Compile Include="Views\ChangeEmailPage.xaml.cs">
       <DependentUpon>ChangeEmailPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Controls\ResendButtonCooldown.cs" />
     <Compile Include="Views\ChatPage.xaml.cs">
       <DependentUpon>ChatPage.xaml</DependentUpon>
     </Compile>

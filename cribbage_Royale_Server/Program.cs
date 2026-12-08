@@ -8,8 +8,10 @@ using CribbageRoyale.Server.Logging;
 using CribbageRoyale.Server.Mail;
 using CribbageRoyale.Server.Matches;
 using CribbageRoyale.Server.Projection;
+using CribbageRoyale.Server.Registration;
 using CribbageRoyale.Server.Services;
 using CribbageRoyale.Server.Sessions;
+using CribbageRoyale.Server.Timing;
 using Microsoft.Extensions.Logging;
 
 namespace CribbageRoyale.Server
@@ -35,6 +37,7 @@ namespace CribbageRoyale.Server
         private static MatchInvitationRegistry _invitationRegistry;
         private static MatchRoomRegistry _matchRooms;
         private static FriendPresenceNotifier _presenceNotifier;
+        private static IVerificationCodeLimiter _codeLimiter;
 
         private Program()
         {
@@ -238,6 +241,7 @@ namespace CribbageRoyale.Server
 
         private static ServiceHost CreateAccountRegistrationHost()
         {
+            _codeLimiter = new VerificationCodeLimiter(new SystemClock());
             ServiceHost host = new ServiceHost(typeof(AccountRegistrationService));
             host.Description.Behaviors.Add(new InstanceProviderBehavior(() => CreateAccountRegistrationService()));
 
@@ -427,6 +431,7 @@ namespace CribbageRoyale.Server
                 new UserRepository(),
                 new VerificationCodeRepository(),
                 new VerificationEmailSender(ApplicationLogging.CreateLogger<VerificationEmailSender>()),
+                _codeLimiter,
                 ApplicationLogging.CreateLogger<AccountRegistrationService>());
         }
     }

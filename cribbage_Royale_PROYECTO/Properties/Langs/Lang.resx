@@ -1146,12 +1146,6 @@
 	<data name="RecoverPassword_InvalidEmailMessage" xml:space="preserve">
     <value>The email does not have a valid format. Check the information</value>
   </data>
-	<data name="RecoverPassword_TooManyRequestsMessage" xml:space="preserve">
-    <value>You have requested too many codes. Wait a few minutes before trying again</value>
-  </data>
-	<data name="RecoverPassword_EmailNotSentMessage" xml:space="preserve">
-    <value>We could not send the email at this time. Try resending it in a few minutes</value>
-  </data>
 	<data name="RecoverPassword_CancelConfirmationMessage" xml:space="preserve">
     <value>Are you sure you want to cancel the recovery?</value>
   </data>
@@ -1197,14 +1191,8 @@
 	<data name="ResetPassword_PasswordsDoNotMatchMessage" xml:space="preserve">
     <value>The passwords do not match</value>
   </data>
-	<data name="ResetPassword_SamePasswordMessage" xml:space="preserve">
-    <value>The new password must be different from the previous one</value>
-  </data>
 	<data name="ResetPassword_CodeResentMessage" xml:space="preserve">
     <value>We sent a new code. Check your spam folder as well</value>
-  </data>
-	<data name="ResetPassword_EmailNotSentMessage" xml:space="preserve">
-    <value>We could not send the email at this time. Try resending it in a few minutes</value>
   </data>
 	<data name="ResetPassword_SuccessMessage" xml:space="preserve">
     <value>Password reset successfully</value>
