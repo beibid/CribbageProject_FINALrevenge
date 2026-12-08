@@ -1,5 +1,4 @@
-﻿using cribbage_Royale_DataAccess.DataAccess;
-using CribbageRoyale.Contracts.DataContracts;
+﻿using CribbageRoyale.Contracts.DataContracts;
 using CribbageRoyale.Contracts.ServiceContracts;
 using System;
 using System.ServiceModel;

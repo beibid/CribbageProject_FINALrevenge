@@ -1,5 +1,5 @@
-﻿using cribbage_Royale_DataAccess.Models;
-using cribbage_Royale_PROYECTO.Logging;
+﻿using cribbage_Royale_PROYECTO.Logging;
+using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Views.Dialogs;

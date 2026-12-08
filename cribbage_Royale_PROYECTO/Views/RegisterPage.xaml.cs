@@ -13,7 +13,7 @@ using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
-    public partial class Register : Page
+    public partial class RegisterPage : Page
     {
         private const string UsernamePattern = @"^[A-Za-z0-9_]{3,16}$";
         private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
@@ -21,7 +21,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private readonly AccountRegistrationClient _registrationClient;
 
-        public Register()
+        public RegisterPage()
         {
             InitializeComponent();
             _registrationClient = ((App)Application.Current).AccountRegistrationClient;

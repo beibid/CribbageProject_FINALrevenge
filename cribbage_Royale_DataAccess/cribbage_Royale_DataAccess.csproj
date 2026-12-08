@@ -128,9 +128,7 @@
     <Compile Include="DataAccess\ReportReason.cs" />
     <Compile Include="DataAccess\ReportRepository.cs" />
     <Compile Include="DataAccess\ReportStatus.cs" />
-    <Compile Include="DataAccess\SanctionType.cs" />
     <Compile Include="DataAccess\ScoreboardRepository.cs" />
-    <Compile Include="DataAccess\SupportRepository.cs" />
     <Compile Include="DataAccess\UserCredentials.cs" />
     <Compile Include="DataAccess\UserRepository.cs" />
     <Compile Include="DataAccess\VerificationCodeRepository.cs" />
@@ -155,7 +153,6 @@
     <Compile Include="match_scoreboard_view.cs">
       <DependentUpon>CribbageModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\AccountSanctionStatus.cs" />
     <Compile Include="Models\AuthenticationOutcome.cs" />
     <Compile Include="Models\AuthenticationResult.cs" />
     <Compile Include="Models\BlockedPlayerSummary.cs" />
@@ -165,15 +162,10 @@
     <Compile Include="Models\InvitationResponseResult.cs" />
     <Compile Include="Models\MatchInformationSummary.cs" />
     <Compile Include="Models\MatchInvitationSummary.cs" />
-    <Compile Include="Models\PendingReportSummary.cs" />
     <Compile Include="Models\PublicProfileSummary.cs" />
     <Compile Include="Models\RegistrationOutcome.cs" />
     <Compile Include="Models\ReportReasonOption.cs" />
-    <Compile Include="Models\ScoreboardItem.cs" />
-    <Compile Include="Models\SuspendedAccountSummary.cs" />
-    <Compile Include="Models\SuspensionDurationOption.cs" />
     <Compile Include="Models\UnfinishedMatchSummary.cs" />
-    <Compile Include="Models\VerificationNotice.cs" />
     <Compile Include="pegging_play.cs">
       <DependentUpon>CribbageModel.tt</DependentUpon>
     </Compile>
