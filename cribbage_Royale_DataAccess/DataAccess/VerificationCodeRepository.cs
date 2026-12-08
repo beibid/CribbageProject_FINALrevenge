@@ -26,6 +26,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
         private const string CodeCreationFailureMessage = "The verification code could not be saved.";
         private const string CodeValidationFailureMessage = "The verification code could not be validated.";
         private const string PasswordResetFailureMessage = "The password could not be reset.";
+        private const string CodeDiscardFailureMessage = "The unused verification codes could not be discarded.";
 
         public string CreateCode(int userId, string purpose, string email)
         {
@@ -97,6 +98,30 @@ namespace cribbage_Royale_DataAccess.DataAccess
             }
 
             return outcome;
+        }
+
+        public void DiscardUnusedCodes(int userId, string purpose)
+        {
+            try
+            {
+                using (CribbageEntities context = new CribbageEntities())
+                {
+                    DiscardUnusedCodes(context, userId, purpose);
+                    context.SaveChanges();
+                }
+            }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(CodeDiscardFailureMessage, updateException);
+            }
+            catch (EntityException entityException)
+            {
+                throw new DataAccessException(CodeDiscardFailureMessage, entityException);
+            }
+            catch (SqlException sqlException)
+            {
+                throw new DataAccessException(CodeDiscardFailureMessage, sqlException);
+            }
         }
 
         private string SaveCode(int userId, string purpose, string email)

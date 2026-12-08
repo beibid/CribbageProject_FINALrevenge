@@ -5,12 +5,14 @@ using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
+using cribbage_Royale_PROYECTO.Views.Controls;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class AwaitingVerificationPage : Page
     {
         private readonly AccountRegistrationClient _registrationClient;
+        private readonly ResendButtonCooldown _resendCooldown;
         private readonly string _email;
         private readonly VerificationNotice _notice;
 
@@ -20,8 +22,10 @@ namespace cribbage_Royale_PROYECTO.Views
             _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             _email = email;
             _notice = notice;
+            _resendCooldown = new ResendButtonCooldown(resendButton);
             ShowNotice();
             ShowAvailableOptions();
+            StartResendWaitAfterRegistration();
         }
 
         private string GetDisplayEmail()
@@ -87,6 +91,14 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
+        private void StartResendWaitAfterRegistration()
+        {
+            if (_notice == VerificationNotice.CodeSent || _notice == VerificationNotice.EmailNotSent)
+            {
+                _resendCooldown.Start();
+            }
+        }
+
         private void ShowVerificationOption()
         {
             alreadyVerifiedButton.Visibility = Visibility.Visible;
@@ -117,9 +129,11 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private async void ResendButton_Click(object sender, RoutedEventArgs e)
         {
+            _resendCooldown.BeginRequest();
             RegistrationResult result = await _registrationClient.ResendVerificationCodeAsync(
                 _email,
                 LanguageManager.CurrentCultureCode);
+            _resendCooldown.EndRequest(result.Succeeded);
 
             ShowResendResult(result);
         }

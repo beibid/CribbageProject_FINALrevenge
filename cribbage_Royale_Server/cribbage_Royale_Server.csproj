@@ -143,6 +143,8 @@
     <Compile Include="Projection\SocialEventRecord.cs" />
     <Compile Include="Projection\StateProjection.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Registration\IVerificationCodeLimiter.cs" />
+    <Compile Include="Registration\VerificationCodeLimiter.cs" />
     <Compile Include="Services\AccountRegistrationService.cs" />
     <Compile Include="Services\CallerSession.cs" />
     <Compile Include="Services\ChatCensor.cs" />
@@ -175,6 +177,8 @@
     <Compile Include="Sessions\SessionServices.cs" />
     <Compile Include="Sessions\SessionToken.cs" />
     <Compile Include="Sessions\SessionTokenStore.cs" />
+    <Compile Include="Timing\IClock.cs" />
+    <Compile Include="Timing\SystemClock.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

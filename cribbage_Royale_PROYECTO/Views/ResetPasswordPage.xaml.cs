@@ -8,6 +8,7 @@ using CribbageRoyale.Contracts.FaultContracts;
 using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
+using cribbage_Royale_PROYECTO.Views.Controls;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
@@ -18,13 +19,16 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private readonly AccountRegistrationClient _registrationClient;
         private readonly string _email;
+        private readonly ResendButtonCooldown _resendCooldown;
 
         public ResetPasswordPage(string email)
         {
             InitializeComponent();
             _registrationClient = ((App)Application.Current).AccountRegistrationClient;
             _email = email;
+            _resendCooldown = new ResendButtonCooldown(resendCodeButton);
             ShowEmail();
+            _resendCooldown.Start();
             verificationCodeTextBox.Focus();
         }
 
@@ -168,11 +172,11 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private async void ResendCodeButton_Click(object sender, RoutedEventArgs e)
         {
-            resendCodeButton.IsEnabled = false;
+            _resendCooldown.BeginRequest();
             RegistrationResult result = await _registrationClient.RequestPasswordResetAsync(
                 _email,
                 LanguageManager.CurrentCultureCode);
-            resendCodeButton.IsEnabled = true;
+            _resendCooldown.EndRequest(result.Succeeded);
 
             ShowResendResult(result);
         }
