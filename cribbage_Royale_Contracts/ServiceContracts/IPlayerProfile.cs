@@ -84,5 +84,21 @@ namespace CribbageRoyale.Contracts.ServiceContracts
         [FaultContract(typeof(SessionFault))]
         [FaultContract(typeof(ServiceFault))]
         PublicProfile GetPublicProfile(int accountId);
+
+        /// <summary>
+        /// Deletes the caller's account after checking the password. The account is kept with the
+        /// DELETED status, its email is released, and its friendships and pending friend requests are
+        /// removed. Connected friends are told that the player went offline.
+        /// </summary>
+        /// <param name="password">Current password of the player.</param>
+        /// <exception cref="FaultException{ProfileFault}">The password is missing or wrong.</exception>
+        /// <exception cref="FaultException{SessionFault}">The token is missing, invalid, or belongs to a
+        /// guest.</exception>
+        /// <exception cref="FaultException{ServiceFault}">The server could not delete the account.</exception>
+        [OperationContract]
+        [FaultContract(typeof(ProfileFault))]
+        [FaultContract(typeof(SessionFault))]
+        [FaultContract(typeof(ServiceFault))]
+        void DeleteAccount(string password);
     }
 }

@@ -1,17 +1,24 @@
 ﻿using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
+using cribbage_Royale_PROYECTO.ServiceAccess;
+using cribbage_Royale_PROYECTO.Session;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 
 namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class DeleteAccountPage : Page
     {
+        private readonly PlayerProfileClient _profileClient;
+
         public DeleteAccountPage()
         {
             InitializeComponent();
+            _profileClient = ((App)Application.Current).PlayerProfileClient;
             ShowConfirmationLabel();
             passwordBox.Focus();
         }
@@ -78,13 +85,37 @@ namespace cribbage_Royale_PROYECTO.Views
             deleteAccountMessagePanel.HidePanel();
         }
 
+        private async Task DeleteAccountAsync()
+        {
+            deleteAccountButton.IsEnabled = false;
+            cancelButton.IsEnabled = false;
+
+            ProfileResult result = await _profileClient.DeleteAccountAsync(
+                CurrentSession.SessionToken,
+                GetPassword());
+
+            deleteAccountButton.IsEnabled = true;
+            cancelButton.IsEnabled = true;
+
+            if (result.Succeeded)
+            {
+                CompleteDeletion();
+            }
+            else
+            {
+                ClearPasswordField();
+                deleteAccountMessagePanel.ShowError(ProfileMessages.Resolve(result));
+            }
+        }
+
         private void CompleteDeletion()
         {
             MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.DeleteAccount_SuccessMessage);
-            NavigationService.Navigate(new StartMenu());
+            ((MainWindow)Application.Current.MainWindow).SignOut();
+            NavigationService.Navigate(new Login());
         }
 
-        private void RequestDeletionConfirmation()
+        private async Task RequestDeletionConfirmationAsync()
         {
             deleteAccountMessagePanel.HidePanel();
 
@@ -94,11 +125,11 @@ namespace cribbage_Royale_PROYECTO.Views
 
             if (deletionConfirmed)
             {
-                CompleteDeletion();
+                await DeleteAccountAsync();
             }
         }
 
-        private void DeleteAccountButton_Click(object sender, RoutedEventArgs e)
+        private async void DeleteAccountButton_Click(object sender, RoutedEventArgs e)
         {
             if (AreFieldsEmpty())
             {
@@ -110,7 +141,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                RequestDeletionConfirmation();
+                await RequestDeletionConfirmationAsync();
             }
         }
 

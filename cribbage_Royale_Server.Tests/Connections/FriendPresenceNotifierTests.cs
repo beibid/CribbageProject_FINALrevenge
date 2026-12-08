@@ -23,6 +23,7 @@ namespace CribbageRoyale.Server.Tests.Connections
         private Mock<IStateProjection> _stateProjectionMock;
         private Mock<IPlayerChannel> _playerChannelMock;
         private Mock<ILogger> _loggerMock;
+        private FriendPresenceNotifier _notifier;
 
         [TestInitialize]
         public void SetUp()
@@ -35,9 +36,9 @@ namespace CribbageRoyale.Server.Tests.Connections
                 .Setup(repository => repository.GetFriendIds(AccountId))
                 .Returns(new List<int> { FirstFriendId, SecondFriendId });
 
-            FriendPresenceNotifier notifier = new FriendPresenceNotifier(
+            _notifier = new FriendPresenceNotifier(
                 _friendshipRepositoryMock.Object, _stateProjectionMock.Object, _loggerMock.Object);
-            notifier.Attach(_playerChannelMock.Object);
+            _notifier.Attach(_playerChannelMock.Object);
         }
 
         [TestMethod]
@@ -84,6 +85,51 @@ namespace CribbageRoyale.Server.Tests.Connections
                     It.IsAny<EventId>(),
                     It.IsAny<It.IsAnyType>(),
                     It.IsAny<DataAccessException>(),
+                    (Func<It.IsAnyType, Exception, string>)It.IsAny<object>()),
+                Times.Once);
+        }
+
+        [TestMethod]
+        public void NotifyFormerFriends_DeletedAccount_SendsOfflinePresenceToEveryFormerFriend()
+        {
+            _notifier.NotifyFormerFriends(AccountId, new List<int> { FirstFriendId, SecondFriendId });
+
+            _stateProjectionMock.Verify(projection => projection.BuildPresenceChange(AccountId, false), Times.Once);
+            VerifyNotificationSentTo(FirstFriendId, Times.Once());
+            VerifyNotificationSentTo(SecondFriendId, Times.Once());
+        }
+
+        [TestMethod]
+        public void NotifyFormerFriends_DeletedAccount_DoesNotQueryFriends()
+        {
+            _notifier.NotifyFormerFriends(AccountId, new List<int> { FirstFriendId });
+
+            _friendshipRepositoryMock.Verify(repository => repository.GetFriendIds(It.IsAny<int>()), Times.Never);
+        }
+
+        [TestMethod]
+        public void NotifyFormerFriends_NoFormerFriends_SendsNothing()
+        {
+            _notifier.NotifyFormerFriends(AccountId, new List<int>());
+
+            VerifyNoNotificationSent();
+        }
+
+        [TestMethod]
+        public void NotifyFormerFriends_ChannelFails_LogsErrorWithoutThrowing()
+        {
+            _playerChannelMock
+                .Setup(channel => channel.TrySendNotification(It.IsAny<int>(), It.IsAny<Action<IGameClientCallback>>()))
+                .Throws(new InvalidOperationException());
+
+            _notifier.NotifyFormerFriends(AccountId, new List<int> { FirstFriendId });
+
+            _loggerMock.Verify(
+                logger => logger.Log(
+                    LogLevel.Error,
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<InvalidOperationException>(),
                     (Func<It.IsAnyType, Exception, string>)It.IsAny<object>()),
                 Times.Once);
         }

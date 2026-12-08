@@ -118,7 +118,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
             if (logoutConfirmed)
             {
-                CurrentSession.EndSession();
+                ((MainWindow)Application.Current.MainWindow).SignOut();
                 NavigationService.Navigate(new StartMenu());
             }
         }

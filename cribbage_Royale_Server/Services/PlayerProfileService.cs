@@ -1,10 +1,12 @@
-﻿using System.ServiceModel;
+﻿using System.Collections.Generic;
+using System.ServiceModel;
 using System.Text.RegularExpressions;
 using cribbage_Royale_DataAccess.DataAccess;
 using CribbageRoyale.Contracts.DataContracts;
 using CribbageRoyale.Contracts.FaultContracts;
 using CribbageRoyale.Contracts.ServiceContracts;
 using CribbageRoyale.Exceptions;
+using CribbageRoyale.Server.Connections;
 using CribbageRoyale.Server.Faults;
 using CribbageRoyale.Server.Projection;
 using CribbageRoyale.Server.Sessions;
@@ -22,23 +24,31 @@ namespace CribbageRoyale.Server.Services
             "The profile could not be returned. CorrelationId: {CorrelationId}.";
         private const string ProfileUpdateFailureMessage =
             "The profile could not be updated. CorrelationId: {CorrelationId}.";
+        private const string AccountDeletionFailureMessage =
+            "The account could not be deleted. CorrelationId: {CorrelationId}.";
 
         private const int FirstRegisteredAccountId = 1;
 
         private readonly CallerSession _callerSession;
         private readonly IUserRepository _userRepository;
         private readonly IPlayerProfileRepository _profileRepository;
+        private readonly IFriendshipRepository _friendshipRepository;
+        private readonly FriendPresenceNotifier _presenceNotifier;
         private readonly ILogger _logger;
 
         public PlayerProfileService(
             CallerSession callerSession,
             IUserRepository userRepository,
             IPlayerProfileRepository profileRepository,
+            IFriendshipRepository friendshipRepository,
+            FriendPresenceNotifier presenceNotifier,
             ILogger logger)
         {
             _callerSession = callerSession;
             _userRepository = userRepository;
             _profileRepository = profileRepository;
+            _friendshipRepository = friendshipRepository;
+            _presenceNotifier = presenceNotifier;
             _logger = logger;
         }
 
@@ -126,6 +136,27 @@ namespace CribbageRoyale.Server.Services
             return profile;
         }
 
+        public void DeleteAccount(string password)
+        {
+            SessionIdentity caller = _callerSession.RequireRegisteredAccount();
+            EnsureCurrentPasswordWasSent(password);
+
+            List<int> friendIds;
+
+            try
+            {
+                friendIds = _friendshipRepository.GetFriendIds(caller.AccountId);
+                EnsureAccountWasDeleted(_userRepository.DeleteAccount(caller.AccountId, password));
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                throw BuildServiceFault(dataAccessException, AccountDeletionFailureMessage);
+            }
+
+            _logger.LogInformation("The account {AccountId} was deleted.", caller.AccountId);
+            _presenceNotifier.NotifyFormerFriends(caller.AccountId, friendIds);
+        }
+
         private void EnsureAccountIdIsValid(int accountId)
         {
             if (accountId < FirstRegisteredAccountId)
@@ -169,6 +200,14 @@ namespace CribbageRoyale.Server.Services
         private void EnsurePasswordWasChanged(bool isChanged)
         {
             if (!isChanged)
+            {
+                throw BuildProfileFault(ProfileFailure.WrongPassword);
+            }
+        }
+
+        private void EnsureAccountWasDeleted(bool isDeleted)
+        {
+            if (!isDeleted)
             {
                 throw BuildProfileFault(ProfileFailure.WrongPassword);
             }
