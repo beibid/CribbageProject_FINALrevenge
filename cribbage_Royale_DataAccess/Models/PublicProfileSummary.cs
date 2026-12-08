@@ -13,5 +13,6 @@ namespace cribbage_Royale_DataAccess.Models
         public decimal WinPercentage { get; set; }
         public int SkillLevel { get; set; }
         public string RelationshipStatus { get; set; }
+        public long PendingRequestId { get; set; }
     }
 }

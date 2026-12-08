@@ -23,14 +23,22 @@ namespace CribbageRoyale.Server.Services
         private const string ProfileUpdateFailureMessage =
             "The profile could not be updated. CorrelationId: {CorrelationId}.";
 
+        private const int FirstRegisteredAccountId = 1;
+
         private readonly CallerSession _callerSession;
         private readonly IUserRepository _userRepository;
+        private readonly IPlayerProfileRepository _profileRepository;
         private readonly ILogger _logger;
 
-        public PlayerProfileService(CallerSession callerSession, IUserRepository userRepository, ILogger logger)
+        public PlayerProfileService(
+            CallerSession callerSession,
+            IUserRepository userRepository,
+            IPlayerProfileRepository profileRepository,
+            ILogger logger)
         {
             _callerSession = callerSession;
             _userRepository = userRepository;
+            _profileRepository = profileRepository;
             _logger = logger;
         }
 
@@ -95,6 +103,42 @@ namespace CribbageRoyale.Server.Services
             catch (DataAccessException dataAccessException)
             {
                 throw BuildServiceFault(dataAccessException, ProfileUpdateFailureMessage);
+            }
+        }
+
+        public PublicProfile GetPublicProfile(int accountId)
+        {
+            SessionIdentity caller = _callerSession.RequireRegisteredAccount();
+            EnsureAccountIdIsValid(accountId);
+            PublicProfile profile;
+
+            try
+            {
+                EnsureAccountIsAvailable(_profileRepository.IsAccountAvailable(accountId));
+                profile = RecordProjection.BuildPublicProfile(
+                    _profileRepository.GetPublicProfile(caller.AccountId, accountId));
+            }
+            catch (DataAccessException dataAccessException)
+            {
+                throw BuildServiceFault(dataAccessException, ProfileQueryFailureMessage);
+            }
+
+            return profile;
+        }
+
+        private void EnsureAccountIdIsValid(int accountId)
+        {
+            if (accountId < FirstRegisteredAccountId)
+            {
+                throw BuildProfileFault(ProfileFailure.InvalidAccountId);
+            }
+        }
+
+        private void EnsureAccountIsAvailable(bool isAvailable)
+        {
+            if (!isAvailable)
+            {
+                throw BuildProfileFault(ProfileFailure.AccountUnavailable);
             }
         }
 

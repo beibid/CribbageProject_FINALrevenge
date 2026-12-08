@@ -175,6 +175,7 @@
     <Compile Include="ServiceAccess\PlayerSessionClient.cs" />
     <Compile Include="ServiceAccess\PresenceChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\ProfileResult.cs" />
+    <Compile Include="ServiceAccess\PublicProfileResult.cs" />
     <Compile Include="ServiceAccess\ScoreboardResult.cs" />
     <Compile Include="ServiceAccess\ServiceFailureReason.cs" />
     <Compile Include="ServiceAccess\SessionRevokedEventArgs.cs" />
@@ -185,9 +186,6 @@
     <Compile Include="Session\CurrentSession.cs" />
     <Compile Include="Views\AddFriendPage.xaml.cs">
       <DependentUpon>AddFriendPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\AwaitingInviteResponsePage.xaml.cs">
-      <DependentUpon>AwaitingInviteResponsePage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\AwaitingVerificationPage.xaml.cs">
       <DependentUpon>AwaitingVerificationPage.xaml</DependentUpon>
@@ -206,9 +204,6 @@
     </Compile>
     <Compile Include="Views\Dialogs\ChangePasswordDialogWindow.xaml.cs">
       <DependentUpon>ChangePasswordDialogWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\Dialogs\MatchInformationDialogWindow.xaml.cs">
-      <DependentUpon>MatchInformationDialogWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Dialogs\MatchInvitationDialogWindow.xaml.cs">
       <DependentUpon>MatchInvitationDialogWindow.xaml</DependentUpon>
@@ -267,9 +262,6 @@
     <Compile Include="Views\ResetPasswordPage.xaml.cs">
       <DependentUpon>ResetPasswordPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\ResumeMatchPage.xaml.cs">
-      <DependentUpon>ResumeMatchPage.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\ScoreboardPage.xaml.cs">
       <DependentUpon>ScoreboardPage.xaml</DependentUpon>
     </Compile>
@@ -319,10 +311,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\AwaitingInviteResponsePage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\AwaitingVerificationPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -344,10 +332,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Dialogs\ChangePasswordDialogWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\Dialogs\MatchInformationDialogWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -424,10 +408,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\ResetPasswordPage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\ResumeMatchPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

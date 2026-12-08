@@ -1,11 +1,11 @@
 ﻿using System;
+using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using cribbage_Royale_DataAccess.DataAccess;
-using cribbage_Royale_DataAccess.Models;
+using CribbageRoyale.Contracts.DataContracts;
 using cribbage_Royale_PROYECTO.Localization;
-using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Session;
@@ -15,48 +15,74 @@ namespace cribbage_Royale_PROYECTO.Views
 {
     public partial class PublicProfilePage : Page
     {
-        private readonly PlayerProfileRepository _profileRepository;
-        private readonly FriendshipRepository _friendshipRepository;
         private readonly BlockRepository _blockRepository;
         private readonly UserRepository _userRepository;
+        private readonly PlayerProfileClient _profileClient;
         private readonly FriendRequestsClient _friendRequestsClient;
-        private readonly int _viewerAccountId;
+        private readonly FriendListClient _friendListClient;
         private readonly int _targetAccountId;
+        private PublicProfile _profile;
 
         public PublicProfilePage(int targetAccountId)
         {
             InitializeComponent();
-            _profileRepository = new PlayerProfileRepository();
-            _friendshipRepository = new FriendshipRepository();
             _blockRepository = new BlockRepository();
             _userRepository = new UserRepository();
+            _profileClient = ((App)Application.Current).PlayerProfileClient;
             _friendRequestsClient = ((App)Application.Current).FriendRequestsClient;
-            _viewerAccountId = _userRepository.GetUserId(CurrentSession.Username);
+            _friendListClient = ((App)Application.Current).FriendListClient;
             _targetAccountId = targetAccountId;
-            LoadProfile();
+            _profile = new PublicProfile();
         }
 
-        private void LoadProfile()
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            await LoadProfileAsync();
+        }
+
+        private async Task LoadProfileAsync()
         {
             messagePanel.HidePanel();
-            try
+            PublicProfileResult result = await _profileClient.GetPublicProfileAsync(
+                CurrentSession.SessionToken,
+                _targetAccountId);
+
+            if (result.Succeeded)
             {
-                PublicProfileSummary profile = _profileRepository.GetPublicProfile(_viewerAccountId, _targetAccountId);
-                displayNameTextBlock.Text = profile.DisplayName;
-                usernameTextBlock.Text = profile.Username;
-                skillLevelTextBlock.Text = string.Format(Lang.PublicProfile_SkillLevelFormat, profile.SkillLevel);
-                matchesPlayedTextBlock.Text = string.Format(Lang.PublicProfile_MatchesPlayedFormat, profile.MatchesPlayed, profile.Wins);
-                winPercentageTextBlock.Text = string.Format(Lang.PublicProfile_WinPercentageFormat, profile.WinPercentage);
-                registrationDateTextBlock.Text = string.Format(Lang.PublicProfile_RegistrationDateFormat, profile.RegistrationDate);
-                UpdateActionButtons(profile.RelationshipStatus);
+                _profile = result.Profile;
+                ShowProfile();
+                UpdateActionButtons(_profile.Relationship);
             }
-            catch (Exception dataAccessException)
+            else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), ProfileMessages.Resolve(result));
             }
         }
 
-        private void UpdateActionButtons(string relationshipStatus)
+        private void ShowProfile()
+        {
+            displayNameTextBlock.Text = _profile.Account.DisplayName;
+            usernameTextBlock.Text = _profile.Account.UserName;
+            skillLevelTextBlock.Text = string.Format(
+                CultureInfo.CurrentCulture,
+                Lang.PublicProfile_SkillLevelFormat,
+                _profile.SkillLevel);
+            matchesPlayedTextBlock.Text = string.Format(
+                CultureInfo.CurrentCulture,
+                Lang.PublicProfile_MatchesPlayedFormat,
+                _profile.MatchesPlayed,
+                _profile.Wins);
+            winPercentageTextBlock.Text = string.Format(
+                CultureInfo.CurrentCulture,
+                Lang.PublicProfile_WinPercentageFormat,
+                _profile.WinPercentage);
+            registrationDateTextBlock.Text = string.Format(
+                CultureInfo.CurrentCulture,
+                Lang.PublicProfile_RegistrationDateFormat,
+                _profile.RegisteredAtUtc.ToLocalTime().ToString(Lang.Global_LongDateFormat, CultureInfo.CurrentCulture));
+        }
+
+        private void UpdateActionButtons(RelationshipKind relationship)
         {
             addFriendButton.Visibility = Visibility.Collapsed;
             cancelRequestButton.Visibility = Visibility.Collapsed;
@@ -65,20 +91,20 @@ namespace cribbage_Royale_PROYECTO.Views
             removeFriendButton.Visibility = Visibility.Collapsed;
             unblockButton.Visibility = Visibility.Collapsed;
             blockButton.Visibility = Visibility.Visible;
-            if (relationshipStatus == RelationshipStatus.Friend)
+            if (relationship == RelationshipKind.Friend)
             {
                 removeFriendButton.Visibility = Visibility.Visible;
             }
-            else if (relationshipStatus == RelationshipStatus.RequestSent)
+            else if (relationship == RelationshipKind.RequestSent)
             {
                 cancelRequestButton.Visibility = Visibility.Visible;
             }
-            else if (relationshipStatus == RelationshipStatus.RequestReceived)
+            else if (relationship == RelationshipKind.RequestReceived)
             {
                 acceptRequestButton.Visibility = Visibility.Visible;
                 rejectRequestButton.Visibility = Visibility.Visible;
             }
-            else if (relationshipStatus == RelationshipStatus.Blocked)
+            else if (relationship == RelationshipKind.Blocked)
             {
                 unblockButton.Visibility = Visibility.Visible;
                 blockButton.Visibility = Visibility.Collapsed;
@@ -89,33 +115,14 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
-        private async void AddFriendButton_Click(object sender, RoutedEventArgs e)
-        {
-            bool confirmed = MessageDialog.ShowConfirmation(
-                Window.GetWindow(this),
-                string.Format(Lang.Dialog_ConfirmSendRequestMessageFormat, displayNameTextBlock.Text));
-
-            if (confirmed)
-            {
-                await SendFriendRequestAsync();
-            }
-        }
-
-        private async Task SendFriendRequestAsync()
-        {
-            FriendshipOperationResult result = await _friendRequestsClient.SendFriendRequestAsync(
-                CurrentSession.SessionToken,
-                _targetAccountId);
-
-            ProcessSendResult(result);
-        }
-
-        private void ProcessSendResult(FriendshipOperationResult result)
+        private async Task ProcessFriendshipResultAsync(
+            FriendshipOperationResult result,
+            string successMessage,
+            string errorMessage)
         {
             if (result.Succeeded)
             {
-                MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_FriendRequestSentMessage);
-                LoadProfile();
+                MessageDialog.ShowSuccess(Window.GetWindow(this), successMessage);
             }
             else if (result.Reason == ServiceFailureReason.RequestRejected)
             {
@@ -125,95 +132,116 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.AddFriend_RequestErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), errorMessage);
+            }
+
+            await LoadProfileAsync();
+        }
+
+        private string ResolveResponseMessage(bool isAccepted)
+        {
+            string message = Lang.Dialog_RequestRejectedMessage;
+
+            if (isAccepted)
+            {
+                message = Lang.Dialog_NowFriendsMessage;
+            }
+
+            return message;
+        }
+
+        private async void AddFriendButton_Click(object sender, RoutedEventArgs e)
+        {
+            bool confirmed = MessageDialog.ShowConfirmation(
+                Window.GetWindow(this),
+                string.Format(Lang.Dialog_ConfirmSendRequestMessageFormat, displayNameTextBlock.Text));
+
+            if (confirmed)
+            {
+                FriendshipOperationResult result = await _friendRequestsClient.SendFriendRequestAsync(
+                    CurrentSession.SessionToken,
+                    _targetAccountId);
+
+                await ProcessFriendshipResultAsync(
+                    result,
+                    Lang.Dialog_FriendRequestSentMessage,
+                    Lang.AddFriend_RequestErrorMessage);
             }
         }
 
-        private void CancelRequestButton_Click(object sender, RoutedEventArgs e)
+        private async void CancelRequestButton_Click(object sender, RoutedEventArgs e)
         {
             bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmCancelRequestMessageFormat, displayNameTextBlock.Text));
             if (confirmed)
             {
-                try
-                {
-                    _friendshipRepository.CancelFriendRequest(_viewerAccountId, _targetAccountId);
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_RequestCancelledMessage);
-                    LoadProfile();
-                }
-                catch (Exception dataAccessException)
-                {
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
-                }
+                FriendshipOperationResult result = await _friendRequestsClient.CancelFriendRequestAsync(
+                    CurrentSession.SessionToken,
+                    _profile.PendingRequestId);
+
+                await ProcessFriendshipResultAsync(
+                    result,
+                    Lang.Dialog_RequestCancelledMessage,
+                    Lang.FriendRequests_ProcessingErrorMessage);
             }
         }
 
-        private void AcceptRequestButton_Click(object sender, RoutedEventArgs e)
+        private async void AcceptRequestButton_Click(object sender, RoutedEventArgs e)
         {
             bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmAcceptRequestMessageFormat, displayNameTextBlock.Text));
             if (confirmed)
             {
-                RespondToRequest(true);
+                await RespondToRequestAsync(true);
             }
         }
 
-        private void RejectRequestButton_Click(object sender, RoutedEventArgs e)
+        private async void RejectRequestButton_Click(object sender, RoutedEventArgs e)
         {
             bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmRejectRequestMessageFormat, displayNameTextBlock.Text));
             if (confirmed)
             {
-                RespondToRequest(false);
+                await RespondToRequestAsync(false);
             }
         }
 
-        private void RespondToRequest(bool isAccepted)
+        private async Task RespondToRequestAsync(bool isAccepted)
         {
-            try
-            {
-                _friendshipRepository.RespondToFriendRequest(_viewerAccountId, _targetAccountId, isAccepted);
-                if (isAccepted)
-                {
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_NowFriendsMessage);
-                }
-                else
-                {
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_RequestRejectedMessage);
-                }
-                LoadProfile();
-            }
-            catch (Exception dataAccessException)
-            {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
-            }
+            FriendshipOperationResult result = await _friendRequestsClient.RespondToFriendRequestAsync(
+                CurrentSession.SessionToken,
+                _profile.PendingRequestId,
+                isAccepted);
+
+            await ProcessFriendshipResultAsync(
+                result,
+                ResolveResponseMessage(isAccepted),
+                Lang.FriendRequests_ProcessingErrorMessage);
         }
 
-        private void RemoveFriendButton_Click(object sender, RoutedEventArgs e)
+        private async void RemoveFriendButton_Click(object sender, RoutedEventArgs e)
         {
             bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmRemoveFriendMessageFormat, displayNameTextBlock.Text));
             if (confirmed)
             {
-                try
-                {
-                    _friendshipRepository.RemoveFriend(_viewerAccountId, _targetAccountId);
-                    MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_FriendRemovedMessage);
-                    LoadProfile();
-                }
-                catch (Exception dataAccessException)
-                {
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Dialog_DatabaseAccessErrorMessage);
-                }
+                FriendshipOperationResult result = await _friendListClient.RemoveFriendAsync(
+                    CurrentSession.SessionToken,
+                    _targetAccountId);
+
+                await ProcessFriendshipResultAsync(
+                    result,
+                    Lang.Dialog_FriendRemovedMessage,
+                    Lang.Friends_RemoveErrorMessage);
             }
         }
 
-        private void BlockButton_Click(object sender, RoutedEventArgs e)
+        private async void BlockButton_Click(object sender, RoutedEventArgs e)
         {
             bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmBlockMessageFormat, displayNameTextBlock.Text));
             if (confirmed)
             {
                 try
                 {
-                    _blockRepository.BlockPlayer(_viewerAccountId, _targetAccountId);
+                    _blockRepository.BlockPlayer(_userRepository.GetUserId(CurrentSession.Email), _targetAccountId);
                     MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_PlayerBlockedMessage);
-                    LoadProfile();
+                    await LoadProfileAsync();
                 }
                 catch (Exception dataAccessException)
                 {
@@ -222,16 +250,16 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
-        private void UnblockButton_Click(object sender, RoutedEventArgs e)
+        private async void UnblockButton_Click(object sender, RoutedEventArgs e)
         {
             bool confirmed = MessageDialog.ShowConfirmation(Window.GetWindow(this), string.Format(Lang.Dialog_ConfirmUnblockMessageFormat, displayNameTextBlock.Text));
             if (confirmed)
             {
                 try
                 {
-                    _blockRepository.UnblockPlayer(_viewerAccountId, _targetAccountId);
+                    _blockRepository.UnblockPlayer(_userRepository.GetUserId(CurrentSession.Email), _targetAccountId);
                     MessageDialog.ShowSuccess(Window.GetWindow(this), Lang.Dialog_UnblockSuccessMessage);
-                    LoadProfile();
+                    await LoadProfileAsync();
                 }
                 catch (Exception dataAccessException)
                 {

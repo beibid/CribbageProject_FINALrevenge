@@ -368,6 +368,7 @@ namespace CribbageRoyale.Server
             return new PlayerProfileService(
                 new CallerSession(_sessionServices.SessionTokens),
                 new UserRepository(),
+                new PlayerProfileRepository(),
                 ApplicationLogging.CreateLogger<PlayerProfileService>());
         }
     }

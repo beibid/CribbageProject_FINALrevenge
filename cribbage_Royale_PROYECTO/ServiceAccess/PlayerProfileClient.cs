@@ -52,6 +52,14 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 BuildFailedResult));
         }
 
+        public Task<PublicProfileResult> GetPublicProfileAsync(string sessionToken, int accountId)
+        {
+            return Task.Run(() => _invoker.Execute(
+                sessionToken,
+                channel => new PublicProfileResult(ServiceFailureReason.None, null, channel.GetPublicProfile(accountId)),
+                BuildFailedPublicProfileResult));
+        }
+
         private ProfileResult UpdateDisplayName(IPlayerProfile channel, string displayName)
         {
             channel.UpdateDisplayName(displayName);
@@ -81,6 +89,11 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
         private ProfileResult BuildFailedResult(ServiceFailureReason reason, ProfileFailure? failure)
         {
             return new ProfileResult(reason, failure, new OwnProfile());
+        }
+
+        private PublicProfileResult BuildFailedPublicProfileResult(ServiceFailureReason reason, ProfileFailure? failure)
+        {
+            return new PublicProfileResult(reason, failure, new PublicProfile());
         }
     }
 }

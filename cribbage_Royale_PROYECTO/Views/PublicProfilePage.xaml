@@ -4,7 +4,8 @@
       xmlns:lang="clr-namespace:cribbage_Royale_PROYECTO.Properties.Langs"
       xmlns:messages="clr-namespace:cribbage_Royale_PROYECTO.Views.Messages"
       Title="{x:Static lang:Lang.PublicProfile_Title}"
-      Background="{StaticResource BackgroundBrush}">
+      Background="{StaticResource BackgroundBrush}"
+      Loaded="Page_Loaded">
     <Grid Margin="24">
         <StackPanel Width="430"
                     HorizontalAlignment="Center">

@@ -30,6 +30,18 @@ namespace CribbageRoyale.Contracts.FaultContracts
         /// The image is empty, too large, or is not a JPEG image.
         /// </summary>
         [EnumMember]
-        InvalidImage = 3
+        InvalidImage = 3,
+
+        /// <summary>
+        /// The account identifier is not valid.
+        /// </summary>
+        [EnumMember]
+        InvalidAccountId = 4,
+
+        /// <summary>
+        /// The account does not exist or is not verified.
+        /// </summary>
+        [EnumMember]
+        AccountUnavailable = 5
     }
 }

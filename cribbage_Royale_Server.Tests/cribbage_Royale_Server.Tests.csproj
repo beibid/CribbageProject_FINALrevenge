@@ -93,6 +93,7 @@
     <Compile Include="Matches\MatchDisconnectionWatcherTests.cs" />
     <Compile Include="Matches\MatchInvitationRegistryTests.cs" />
     <Compile Include="Matches\MatchRoomRegistryTests.cs" />
+    <Compile Include="Projection\RecordProjectionTests.cs" />
     <Compile Include="Projection\ScoreboardProjectionTests.cs" />
     <Compile Include="Projection\StateProjectionTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -62,6 +62,7 @@
     <Compile Include="DataContracts\FriendSummary.cs" />
     <Compile Include="DataContracts\GuestSession.cs" />
     <Compile Include="DataContracts\PlayerSummary.cs" />
+    <Compile Include="DataContracts\PublicProfile.cs" />
     <Compile Include="DataContracts\RelationshipKind.cs" />
     <Compile Include="DataContracts\RequestDirection.cs" />
     <Compile Include="DataContracts\SocialEvent.cs" />

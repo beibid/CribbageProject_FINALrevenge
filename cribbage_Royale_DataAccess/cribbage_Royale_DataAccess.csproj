@@ -111,6 +111,7 @@
     <Compile Include="DataAccess\InvitationRepository.cs" />
     <Compile Include="DataAccess\InvitationStatus.cs" />
     <Compile Include="DataAccess\IScoreboardRepository.cs" />
+    <Compile Include="DataAccess\IPlayerProfileRepository.cs" />
     <Compile Include="DataAccess\IUserRepository.cs" />
     <Compile Include="DataAccess\MatchOrigin.cs" />
     <Compile Include="DataAccess\MatchRepository.cs" />
