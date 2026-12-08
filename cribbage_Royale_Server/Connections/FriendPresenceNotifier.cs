@@ -34,6 +34,22 @@ namespace CribbageRoyale.Server.Connections
             _playerChannel.PlayerConnectionChanged += PlayerChannel_PlayerConnectionChanged;
         }
 
+        public void NotifyFormerFriends(int accountId, List<int> formerFriendIds)
+        {
+            try
+            {
+                SendPresence(accountId, false, formerFriendIds);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                RegisterNotificationFailure(invalidOperationException, accountId);
+            }
+            catch (ArgumentException argumentException)
+            {
+                RegisterNotificationFailure(argumentException, accountId);
+            }
+        }
+
         private void PlayerChannel_PlayerConnectionChanged(object sender, PlayerConnectionChangedEventArgs e)
         {
             if (e.AccountId >= FirstRegisteredAccountId)
@@ -42,17 +58,21 @@ namespace CribbageRoyale.Server.Connections
             }
         }
 
+        private void SendPresence(int accountId, bool isConnected, List<int> friendIds)
+        {
+            PresenceChange presence = _stateProjection.BuildPresenceChange(accountId, isConnected);
+
+            foreach (int friendId in friendIds)
+            {
+                _playerChannel.TrySendNotification(friendId, callback => callback.PresenceChanged(presence));
+            }
+        }
+
         private void NotifyFriends(int accountId, bool isConnected)
         {
             try
             {
-                List<int> friendIds = _friendshipRepository.GetFriendIds(accountId);
-                PresenceChange presence = _stateProjection.BuildPresenceChange(accountId, isConnected);
-
-                foreach (int friendId in friendIds)
-                {
-                    _playerChannel.TrySendNotification(friendId, callback => callback.PresenceChanged(presence));
-                }
+                SendPresence(accountId, isConnected, _friendshipRepository.GetFriendIds(accountId));
             }
             catch (DataAccessException dataAccessException)
             {

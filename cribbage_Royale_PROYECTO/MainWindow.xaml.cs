@@ -6,6 +6,7 @@ using System.Windows.Navigation;
 using CribbageRoyale.Contracts.DataContracts;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
+using cribbage_Royale_PROYECTO.Session;
 using cribbage_Royale_PROYECTO.Views;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 
@@ -44,6 +45,12 @@ namespace cribbage_Royale_PROYECTO
                 _sessionEnded = false;
             }
         }
+        public void SignOut()
+        {
+            RequestSignOut();
+            CurrentSession.EndSession();
+        }
+
         private void RequestSignOut()
         {
             if (!_sessionEnded && _sessionClient.IsConnected())

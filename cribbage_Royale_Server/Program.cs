@@ -34,6 +34,7 @@ namespace CribbageRoyale.Server
         private static MatchPlayServices _matchPlayServices;
         private static MatchInvitationRegistry _invitationRegistry;
         private static MatchRoomRegistry _matchRooms;
+        private static FriendPresenceNotifier _presenceNotifier;
 
         private Program()
         {
@@ -263,11 +264,11 @@ namespace CribbageRoyale.Server
         {
             FriendshipRepository friendshipRepository = new FriendshipRepository();
 
-            FriendPresenceNotifier presenceNotifier = new FriendPresenceNotifier(
+            _presenceNotifier = new FriendPresenceNotifier(
                 friendshipRepository,
                 new StateProjection(sessionServices.PlayerChannel),
                 ApplicationLogging.CreateLogger<FriendPresenceNotifier>());
-            presenceNotifier.Attach(sessionServices.PlayerChannel);
+            _presenceNotifier.Attach(sessionServices.PlayerChannel);
 
             FriendListServices services = new FriendListServices();
             services.CallerSession = new CallerSession(sessionServices.SessionTokens);
@@ -397,6 +398,8 @@ namespace CribbageRoyale.Server
                 new CallerSession(_sessionServices.SessionTokens),
                 new UserRepository(),
                 new PlayerProfileRepository(),
+                new FriendshipRepository(),
+                _presenceNotifier,
                 ApplicationLogging.CreateLogger<PlayerProfileService>());
         }
 

@@ -18,6 +18,8 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         void UpdateAvatar(int accountId, byte[] image);
 
+        bool DeleteAccount(int accountId, string password);
+
         RegistrationOutcome RegisterAccount(string username, string email, string password);
 
         int GetUserId(string email);

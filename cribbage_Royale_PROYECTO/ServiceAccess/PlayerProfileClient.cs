@@ -60,6 +60,21 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 BuildFailedPublicProfileResult));
         }
 
+        public Task<ProfileResult> DeleteAccountAsync(string sessionToken, string password)
+        {
+            return Task.Run(() => _invoker.Execute(
+                sessionToken,
+                channel => DeleteAccount(channel, password),
+                BuildFailedResult));
+        }
+
+        private ProfileResult DeleteAccount(IPlayerProfile channel, string password)
+        {
+            channel.DeleteAccount(password);
+
+            return BuildSucceededResult();
+        }
+
         private ProfileResult UpdateDisplayName(IPlayerProfile channel, string displayName)
         {
             channel.UpdateDisplayName(displayName);

@@ -29,6 +29,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
         private const string RegistrationFailureMessage = "The account could not be registered.";
         private const string AccountIdQueryFailureMessage = "The account id could not be queried.";
         private const string AccountStatusQueryFailureMessage = "The account status could not be queried.";
+        private const string AccountDeletionFailureMessage = "The account could not be deleted.";
 
         public RegistrationOutcome RegisterAccount(string username, string email, string password)
         {
@@ -311,6 +312,52 @@ namespace cribbage_Royale_DataAccess.DataAccess
             {
                 throw new DataAccessException(ProfileUpdateFailureMessage, updateException);
             }
+        }
+
+        public bool DeleteAccount(int accountId, string password)
+        {
+            bool isDeleted = false;
+
+            try
+            {
+                using (CribbageEntities context = new CribbageEntities())
+                {
+                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
+
+                    if (account != null && IsPasswordCorrect(password, account.password_hash))
+                    {
+                        MarkAccountAsDeleted(context, account);
+                        isDeleted = true;
+                    }
+                }
+            }
+            catch (EntityException entityException)
+            {
+                throw new DataAccessException(AccountDeletionFailureMessage, entityException);
+            }
+            catch (SqlException sqlException)
+            {
+                throw new DataAccessException(AccountDeletionFailureMessage, sqlException);
+            }
+            catch (DbUpdateException updateException)
+            {
+                throw new DataAccessException(AccountDeletionFailureMessage, updateException);
+            }
+
+            return isDeleted;
+        }
+
+        private void MarkAccountAsDeleted(CribbageEntities context, account account)
+        {
+            int accountId = account.account_id;
+
+            context.friendship.RemoveRange(context.friendship.Where(friendship =>
+                friendship.requester_account_id == accountId || friendship.addressee_account_id == accountId));
+
+            account.account_status = AccountStatus.Deleted;
+            account.email = null;
+            account.pending_email = null;
+            context.SaveChanges();
         }
 
         private UserCredentials BuildCredentials(CribbageEntities context, string userNameOrEmail)
