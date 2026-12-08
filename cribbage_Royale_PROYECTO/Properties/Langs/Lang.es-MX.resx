@@ -1344,24 +1344,6 @@
 	<data name="Register_CancelConfirmationMessage" xml:space="preserve">
     <value>¿Seguro que desea cancelar el registro?</value>
   </data>
-	<data name="Register_DatabaseErrorMessage" xml:space="preserve">
-    <value>No se pudo acceder a la base de datos. Por favor intente nuevamente en unos minutos</value>
-  </data>
-	<data name="VerifyAccount_DatabaseErrorMessage" xml:space="preserve">
-    <value>No se pudo acceder a la base de datos. Por favor intente nuevamente en unos minutos</value>
-  </data>
-	<data name="Email_VerificationSubject" xml:space="preserve">
-    <value>Código de verificación - Cribbage Royale</value>
-  </data>
-	<data name="Email_VerificationBodyFormat" xml:space="preserve">
-    <value>Bienvenido a Cribbage Royale.
-
-Su código de verificación es: {0}
-
-Ingréselo en la aplicación para activar su cuenta. El código vence en 24 horas.
-
-Si usted no creó esta cuenta, ignore este mensaje.</value>
-  </data>
 	<data name="Lobby_LevelFormat" xml:space="preserve">
     <value>Nivel {0}</value>
   </data>
@@ -1595,6 +1577,9 @@ Si usted no creó esta cuenta, ignore este mensaje.</value>
   </data>
 	<data name="ReportPlayer_PlayerUnavailableMessage" xml:space="preserve">
     <value>No se puede reportar a este jugador.</value>
+  </data>
+	<data name="Registration_ServerErrorMessage" xml:space="preserve">
+    <value>No se pudo conectar con el servidor. Por favor intente nuevamente en unos minutos.</value>
   </data>
 	<data name="ReportPlayer_ReasonCheating" xml:space="preserve">
     <value>Sospecha de trampa</value>

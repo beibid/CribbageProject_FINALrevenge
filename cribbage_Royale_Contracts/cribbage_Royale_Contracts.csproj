@@ -79,8 +79,11 @@
     <Compile Include="FaultContracts\MatchFault.cs" />
     <Compile Include="FaultContracts\ProfileFailure.cs" />
     <Compile Include="FaultContracts\ProfileFault.cs" />
+    <Compile Include="FaultContracts\RegistrationFailure.cs" />
+    <Compile Include="FaultContracts\RegistrationFault.cs" />
     <Compile Include="FaultContracts\ReportFailure.cs" />
     <Compile Include="FaultContracts\ReportFault.cs" />
+    <Compile Include="ServiceContracts\IAccountRegistration.cs" />
     <Compile Include="ServiceContracts\IFriendChat.cs" />
     <Compile Include="ServiceContracts\IFriendList.cs" />
     <Compile Include="ServiceContracts\IFriendRequests.cs" />

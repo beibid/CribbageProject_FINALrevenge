@@ -1,4 +1,6 @@
-﻿namespace cribbage_Royale_DataAccess.DataAccess
+﻿using cribbage_Royale_DataAccess.Models;
+
+namespace cribbage_Royale_DataAccess.DataAccess
 {
     public interface IUserRepository
     {
@@ -15,5 +17,11 @@
         bool ChangePassword(int accountId, string currentPassword, string newPassword);
 
         void UpdateAvatar(int accountId, byte[] image);
+
+        RegistrationOutcome RegisterAccount(string username, string email, string password);
+
+        int GetUserId(string email);
+
+        string GetAccountStatus(int accountId);
     }
 }

@@ -1330,30 +1330,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Welcome to Cribbage Royale.
-        ///
-        ///Your verification code is: {0}
-        ///
-        ///Enter it in the application to activate your account. The code expires in 24 hours.
-        ///
-        ///If you did not create this account, ignore this message..
-        /// </summary>
-        public static string Email_VerificationBodyFormat {
-            get {
-                return ResourceManager.GetString("Email_VerificationBodyFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Verification code - Cribbage Royale.
-        /// </summary>
-        public static string Email_VerificationSubject {
-            get {
-                return ResourceManager.GetString("Email_VerificationSubject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Accept.
         /// </summary>
         public static string FriendRequests_AcceptButton {
@@ -3541,15 +3517,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The database could not be reached. Please try again in a few minutes.
-        /// </summary>
-        public static string Register_DatabaseErrorMessage {
-            get {
-                return ResourceManager.GetString("Register_DatabaseErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a An account already exists with this email address.
         /// </summary>
         public static string Register_EmailAlreadyRegisteredMessage {
@@ -3672,6 +3639,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Register_UsernameLabel {
             get {
                 return ResourceManager.GetString("Register_UsernameLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server could not be reached. Please try again in a few minutes.
+        /// </summary>
+        public static string Registration_ServerErrorMessage {
+            get {
+                return ResourceManager.GetString("Registration_ServerErrorMessage", resourceCulture);
             }
         }
         
@@ -5112,15 +5088,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string VerifyAccount_CodeResentFormat {
             get {
                 return ResourceManager.GetString("VerifyAccount_CodeResentFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The database could not be reached. Please try again in a few minutes.
-        /// </summary>
-        public static string VerifyAccount_DatabaseErrorMessage {
-            get {
-                return ResourceManager.GetString("VerifyAccount_DatabaseErrorMessage", resourceCulture);
             }
         }
         

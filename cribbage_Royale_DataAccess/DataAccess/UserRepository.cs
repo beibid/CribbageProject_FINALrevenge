@@ -28,6 +28,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
         private const string PasswordUpdateFailureMessage = "The password could not be updated.";
         private const string RegistrationFailureMessage = "The account could not be registered.";
         private const string AccountIdQueryFailureMessage = "The account id could not be queried.";
+        private const string AccountStatusQueryFailureMessage = "The account status could not be queried.";
 
         public RegistrationOutcome RegisterAccount(string username, string email, string password)
         {
@@ -79,6 +80,34 @@ namespace cribbage_Royale_DataAccess.DataAccess
             }
 
             return userId;
+        }
+
+        public string GetAccountStatus(int accountId)
+        {
+            string status = string.Empty;
+
+            try
+            {
+                using (CribbageEntities context = new CribbageEntities())
+                {
+                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
+
+                    if (account != null)
+                    {
+                        status = account.account_status;
+                    }
+                }
+            }
+            catch (EntityException entityException)
+            {
+                throw new DataAccessException(AccountStatusQueryFailureMessage, entityException);
+            }
+            catch (SqlException sqlException)
+            {
+                throw new DataAccessException(AccountStatusQueryFailureMessage, sqlException);
+            }
+
+            return status;
         }
 
         public UserCredentials FindCredentials(string userNameOrEmail)

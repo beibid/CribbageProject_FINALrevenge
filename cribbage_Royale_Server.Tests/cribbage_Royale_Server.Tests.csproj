@@ -101,6 +101,7 @@
     <Compile Include="Rules\DeckTests.cs" />
     <Compile Include="Rules\HandScorerTests.cs" />
     <Compile Include="Rules\PlayScorerTests.cs" />
+    <Compile Include="Services\AccountRegistrationServiceTests.cs" />
     <Compile Include="Services\ChatCensorTests.cs" />
     <Compile Include="Services\FriendshipTargetRulesTests.cs" />
     <Compile Include="Services\RelationshipSnapshotTests.cs" />

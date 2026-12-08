@@ -129,11 +129,11 @@
     <Compile Include="Localization\InvitationMessages.cs" />
     <Compile Include="Localization\LanguageManager.cs" />
     <Compile Include="Localization\ProfileMessages.cs" />
+    <Compile Include="Localization\RegistrationMessages.cs" />
     <Compile Include="Localization\ReportMessages.cs" />
     <Compile Include="Logging\ApplicationLogging.cs" />
     <Compile Include="Mail\EmailSender.cs" />
     <Compile Include="Mail\SanctionEmailSender.cs" />
-    <Compile Include="Mail\VerificationEmailSender.cs" />
     <Compile Include="Models\AvatarImage.cs" />
     <Compile Include="Models\BoardHoleItem.cs" />
     <Compile Include="Models\ChatMessageItem.cs" />
@@ -147,11 +147,13 @@
     <Compile Include="Models\PlayingCardItem.cs" />
     <Compile Include="Models\ReportReasonItem.cs" />
     <Compile Include="Models\SessionKind.cs" />
+    <Compile Include="Models\VerificationNotice.cs" />
     <Compile Include="Properties\Langs\Lang.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Lang.resx</DependentUpon>
     </Compile>
+    <Compile Include="ServiceAccess\AccountRegistrationClient.cs" />
     <Compile Include="ServiceAccess\BusinessServiceInvoker.cs" />
     <Compile Include="ServiceAccess\ChannelCloser.cs" />
     <Compile Include="ServiceAccess\ChatMessageReceivedEventArgs.cs" />
@@ -178,6 +180,7 @@
     <Compile Include="ServiceAccess\PlayerSessionClient.cs" />
     <Compile Include="ServiceAccess\PresenceChangedEventArgs.cs" />
     <Compile Include="ServiceAccess\ProfileResult.cs" />
+    <Compile Include="ServiceAccess\RegistrationResult.cs" />
     <Compile Include="ServiceAccess\PublicProfileResult.cs" />
     <Compile Include="ServiceAccess\ReportResult.cs" />
     <Compile Include="ServiceAccess\ScoreboardResult.cs" />
