@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CribbageRoyale.Contracts.DataContracts;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
@@ -375,7 +376,7 @@ namespace cribbage_Royale_PROYECTO.Views
             if (!result.Succeeded)
             {
                 discardButton.IsEnabled = true;
-                matchMessagePanel.ShowError(Lang.Application_UnexpectedErrorMessage);
+                matchMessagePanel.ShowError(ServiceFailureMessages.Resolve(result.Reason));
             }
         }
 
@@ -387,7 +388,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
             if (!result.Succeeded)
             {
-                matchMessagePanel.ShowError(Lang.Application_UnexpectedErrorMessage);
+                matchMessagePanel.ShowError(ServiceFailureMessages.Resolve(result.Reason));
             }
         }
 

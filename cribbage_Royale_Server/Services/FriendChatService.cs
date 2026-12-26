@@ -49,7 +49,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, DeliveryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    DeliveryFailureMessage);
             }
 
             return message;
@@ -99,18 +102,6 @@ namespace CribbageRoyale.Server.Services
             {
                 throw ChatFaultBuilder.Build(ChatFailure.RecipientUnavailable);
             }
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(
-            DataAccessException dataAccessException,
-            string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

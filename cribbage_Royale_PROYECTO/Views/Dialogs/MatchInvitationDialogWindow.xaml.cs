@@ -80,7 +80,7 @@ namespace cribbage_Royale_PROYECTO.Views.Dialogs
 
         private string ResolveError(InvitationResult result)
         {
-            string message = Lang.Invitation_ErrorMessage;
+            string message = ServiceFailureMessages.Resolve(result.Reason);
 
             if (result.Failure.HasValue)
             {

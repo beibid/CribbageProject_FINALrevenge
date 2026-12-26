@@ -58,7 +58,8 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
                     dataAccessException,
                     "The account could not be registered. CorrelationId: {CorrelationId}.");
             }
@@ -81,7 +82,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, CodeQueryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    CodeQueryFailureMessage);
             }
         }
 
@@ -107,7 +111,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, CodeQueryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    CodeQueryFailureMessage);
             }
 
             return wasSent;
@@ -132,7 +139,8 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
                     dataAccessException,
                     "The password reset code could not be created. CorrelationId: {CorrelationId}.");
             }
@@ -158,7 +166,8 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
                     dataAccessException,
                     "The password could not be reset. CorrelationId: {CorrelationId}.");
             }
@@ -320,16 +329,6 @@ namespace CribbageRoyale.Server.Services
                 reason);
 
             return new FaultException<RegistrationFault>(fault, reason.ToString());
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException, string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

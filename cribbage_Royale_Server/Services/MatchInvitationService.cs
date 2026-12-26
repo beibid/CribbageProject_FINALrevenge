@@ -44,7 +44,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, InvitationFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    InvitationFailureMessage);
             }
 
             return invitation;
@@ -61,7 +64,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, InvitationFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    InvitationFailureMessage);
             }
         }
 
@@ -76,7 +82,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, InvitationFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    InvitationFailureMessage);
             }
         }
 
@@ -270,18 +279,6 @@ namespace CribbageRoyale.Server.Services
             _services.PlayerChannel.TrySendNotification(
                 invitation.RecipientAccountId,
                 callback => callback.MatchInvitationDeclined(withdrawn));
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(
-            DataAccessException dataAccessException,
-            string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

@@ -133,15 +133,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The friend request could not be sent. Try again later..
-        /// </summary>
-        public static string AddFriend_RequestErrorMessage {
-            get {
-                return ResourceManager.GetString("AddFriend_RequestErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Request not sent.
         /// </summary>
         public static string AddFriend_RequestErrorTitle {
@@ -183,15 +174,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string AddFriend_RequestSentTitle {
             get {
                 return ResourceManager.GetString("AddFriend_RequestSentTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The search could not be completed. Try again later..
-        /// </summary>
-        public static string AddFriend_SearchErrorMessage {
-            get {
-                return ResourceManager.GetString("AddFriend_SearchErrorMessage", resourceCulture);
             }
         }
         
@@ -354,15 +336,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string AwaitingVerification_VerifiedButton {
             get {
                 return ResourceManager.GetString("AwaitingVerification_VerifiedButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The request could not be completed. Try again later.
-        /// </summary>
-        public static string Block_ErrorMessage {
-            get {
-                return ResourceManager.GetString("Block_ErrorMessage", resourceCulture);
             }
         }
         
@@ -1402,29 +1375,11 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The requests could not be loaded. Try again later..
-        /// </summary>
-        public static string FriendRequests_LoadingErrorMessage {
-            get {
-                return ResourceManager.GetString("FriendRequests_LoadingErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Friend requests.
         /// </summary>
         public static string FriendRequests_PageTitle {
             get {
                 return ResourceManager.GetString("FriendRequests_PageTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The request could not be processed. Try again later..
-        /// </summary>
-        public static string FriendRequests_ProcessingErrorMessage {
-            get {
-                return ResourceManager.GetString("FriendRequests_ProcessingErrorMessage", resourceCulture);
             }
         }
         
@@ -1591,15 +1546,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Your friends list could not be loaded. Try again later..
-        /// </summary>
-        public static string Friends_LoadingErrorMessage {
-            get {
-                return ResourceManager.GetString("Friends_LoadingErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Friends list unavailable.
         /// </summary>
         public static string Friends_LoadingErrorTitle {
@@ -1641,15 +1587,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Friends_RemoveConfirmationTitle {
             get {
                 return ResourceManager.GetString("Friends_RemoveConfirmationTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The friend could not be removed. Try again later..
-        /// </summary>
-        public static string Friends_RemoveErrorMessage {
-            get {
-                return ResourceManager.GetString("Friends_RemoveErrorMessage", resourceCulture);
             }
         }
         
@@ -2212,33 +2149,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The server could not start your guest session. Try again later..
-        /// </summary>
-        public static string GuestAccess_ServerErrorMessage {
-            get {
-                return ResourceManager.GetString("GuestAccess_ServerErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server is not available. Check your connection and try again..
-        /// </summary>
-        public static string GuestAccess_ServerUnavailableMessage {
-            get {
-                return ResourceManager.GetString("GuestAccess_ServerUnavailableMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server took too long to answer. Try again..
-        /// </summary>
-        public static string GuestAccess_TimeoutMessage {
-            get {
-                return ResourceManager.GetString("GuestAccess_TimeoutMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a The invitation could not be processed..
         /// </summary>
         public static string Invitation_ErrorMessage {
@@ -2500,15 +2410,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The database could not be reached. Please try again in a few minutes.
-        /// </summary>
-        public static string Login_DatabaseErrorMessage {
-            get {
-                return ResourceManager.GetString("Login_DatabaseErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Forgot your password?.
         /// </summary>
         public static string Login_ForgotPasswordButton {
@@ -2545,24 +2446,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The server could not complete the sign in. Try again later..
-        /// </summary>
-        public static string Login_ServerErrorMessage {
-            get {
-                return ResourceManager.GetString("Login_ServerErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server is not available. Check your connection and try again..
-        /// </summary>
-        public static string Login_ServerUnavailableMessage {
-            get {
-                return ResourceManager.GetString("Login_ServerUnavailableMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a SIGN IN.
         /// </summary>
         public static string Login_SignInButton {
@@ -2586,15 +2469,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Login_SuccessMessage {
             get {
                 return ResourceManager.GetString("Login_SuccessMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server took too long to answer. Try again..
-        /// </summary>
-        public static string Login_TimeoutMessage {
-            get {
-                return ResourceManager.GetString("Login_TimeoutMessage", resourceCulture);
             }
         }
         
@@ -3238,15 +3112,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The server could not be reached. Try again in a moment..
-        /// </summary>
-        public static string Profile_ServerUnavailableMessage {
-            get {
-                return ResourceManager.GetString("Profile_ServerUnavailableMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Statistics.
         /// </summary>
         public static string Profile_StatisticsTitle {
@@ -3634,15 +3499,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The server could not be reached. Please try again in a few minutes.
-        /// </summary>
-        public static string Registration_ServerErrorMessage {
-            get {
-                return ResourceManager.GetString("Registration_ServerErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Comentario adicional (opcional).
         /// </summary>
         public static string ReportPlayer_CommentLabel {
@@ -3675,15 +3531,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string ReportPlayer_CommentTooLongMessage {
             get {
                 return ResourceManager.GetString("ReportPlayer_CommentTooLongMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The report could not be sent. Try again later..
-        /// </summary>
-        public static string ReportPlayer_ErrorMessage {
-            get {
-                return ResourceManager.GetString("ReportPlayer_ErrorMessage", resourceCulture);
             }
         }
         
@@ -3931,15 +3778,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Could not connect to the server. Check your connection and try again..
-        /// </summary>
-        public static string Scoreboard_ConnectionErrorMessage {
-            get {
-                return ResourceManager.GetString("Scoreboard_ConnectionErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a There are no registered players yet..
         /// </summary>
         public static string Scoreboard_EmptyMessage {
@@ -3954,15 +3792,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Scoreboard_LevelColumn {
             get {
                 return ResourceManager.GetString("Scoreboard_LevelColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The scoreboard could not be loaded. Check your connection and try again..
-        /// </summary>
-        public static string Scoreboard_LoadingErrorMessage {
-            get {
-                return ResourceManager.GetString("Scoreboard_LoadingErrorMessage", resourceCulture);
             }
         }
         
@@ -4035,15 +3864,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Scoreboard_SubtitleText {
             get {
                 return ResourceManager.GetString("Scoreboard_SubtitleText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server took too long to respond. Please try again in a moment..
-        /// </summary>
-        public static string Scoreboard_TimeoutMessage {
-            get {
-                return ResourceManager.GetString("Scoreboard_TimeoutMessage", resourceCulture);
             }
         }
         
@@ -4892,5 +4712,50 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
                 return ResourceManager.GetString("VerifyAccount_VerifyButton", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Busca una cadena traducida similar a Could not connect to the server. Check your connection and try again.
+        /// </summary>
+        public static string Service_ServerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("Service_ServerUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server took too long to respond. Try again in a moment.
+        /// </summary>
+        public static string Service_TimeoutMessage {
+            get {
+                return ResourceManager.GetString("Service_TimeoutMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server could not access the game data, so your request was not completed. Try again in a few minutes.
+        /// </summary>
+        public static string Service_DatabaseUnavailableMessage {
+            get {
+                return ResourceManager.GetString("Service_DatabaseUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server could not complete your request because of an unexpected error. Try again later.
+        /// </summary>
+        public static string Service_UnexpectedErrorMessage {
+            get {
+                return ResourceManager.GetString("Service_UnexpectedErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Your session is no longer valid. Sign in again to continue.
+        /// </summary>
+        public static string Service_SessionRejectedMessage {
+            get {
+                return ResourceManager.GetString("Service_SessionRejectedMessage", resourceCulture);
+            }
+        }
+        
     }
 }

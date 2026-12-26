@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
@@ -39,6 +40,10 @@ namespace cribbage_Royale_PROYECTO.Views
             {
                 playerNameTextBlock.Text = result.Profile.DisplayName;
                 AvatarImage.ShowIn(avatarEllipse, result.Profile.AvatarImage);
+            }
+            else
+            {
+                MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(result.Reason));
             }
         }
 

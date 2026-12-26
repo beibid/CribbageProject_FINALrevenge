@@ -8,7 +8,7 @@ namespace cribbage_Royale_PROYECTO.Localization
     {
         public static string Resolve(RegistrationResult result)
         {
-            string message = Lang.Registration_ServerErrorMessage;
+            string message = ServiceFailureMessages.Resolve(result.Reason);
 
             if (result.Reason == ServiceFailureReason.RequestRejected)
             {
@@ -52,7 +52,7 @@ namespace cribbage_Royale_PROYECTO.Localization
                     message = Lang.VerifyAccount_AlreadyVerifiedMessage;
                     break;
                 default:
-                    message = Lang.Application_UnexpectedErrorMessage;
+                    message = Lang.Service_UnexpectedErrorMessage;
                     break;
             }
 

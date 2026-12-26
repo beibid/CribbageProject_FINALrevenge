@@ -52,7 +52,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, SendFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    SendFailureMessage);
             }
         }
 
@@ -70,7 +73,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, ResponseFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    ResponseFailureMessage);
             }
         }
 
@@ -87,7 +93,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, CancellationFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    CancellationFailureMessage);
             }
         }
 
@@ -104,7 +113,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, PendingQueryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    PendingQueryFailureMessage);
             }
 
             return requests;
@@ -245,16 +257,6 @@ namespace CribbageRoyale.Server.Services
             }
 
             return direction;
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException, string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

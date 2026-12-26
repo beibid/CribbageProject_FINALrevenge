@@ -89,7 +89,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private string ResolveErrorMessage(ChatMessageResult result)
         {
-            string message = Lang.Chat_SendErrorMessage;
+            string message = ServiceFailureMessages.Resolve(result.Reason);
 
             if (result.Failure.HasValue)
             {

@@ -1,11 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
-using System.Data.SqlClient;
 using System.Linq;
 using cribbage_Royale_DataAccess.Models;
-using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
@@ -18,44 +14,23 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public List<BlockedPlayerSummary> GetBlockedPlayers(int accountId)
         {
-            return Execute(context => QueryBlockedPlayers(context, accountId), BlockedPlayersQueryFailureMessage);
+            return DatabaseOperation.Run(
+                context => QueryBlockedPlayers(context, accountId),
+                BlockedPlayersQueryFailureMessage);
         }
 
         public bool BlockPlayer(int accountId, int blockedAccountId)
         {
-            return Execute(context => AddBlock(context, accountId, blockedAccountId), BlockFailureMessage);
+            return DatabaseOperation.Run(
+                context => AddBlock(context, accountId, blockedAccountId),
+                BlockFailureMessage);
         }
 
         public bool UnblockPlayer(int accountId, int blockedAccountId)
         {
-            return Execute(context => RemoveBlock(context, accountId, blockedAccountId), UnblockFailureMessage);
-        }
-
-        private TResult Execute<TResult>(Func<CribbageEntities, TResult> operation, string failureMessage)
-        {
-            TResult result;
-
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    result = operation(context);
-                }
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(failureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(failureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(failureMessage, sqlException);
-            }
-
-            return result;
+            return DatabaseOperation.Run(
+                context => RemoveBlock(context, accountId, blockedAccountId),
+                UnblockFailureMessage);
         }
 
         private List<BlockedPlayerSummary> QueryBlockedPlayers(CribbageEntities context, int accountId)

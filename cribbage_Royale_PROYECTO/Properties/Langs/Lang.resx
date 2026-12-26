@@ -489,9 +489,6 @@
   <data name="Friends_LastConnectionFormat" xml:space="preserve">
     <value>Last seen: {0}</value>
   </data>
-  <data name="Friends_LoadingErrorMessage" xml:space="preserve">
-    <value>Your friends list could not be loaded. Try again later.</value>
-  </data>
   <data name="Friends_LoadingErrorTitle" xml:space="preserve">
     <value>Friends list unavailable</value>
   </data>
@@ -537,9 +534,6 @@
   <data name="AddFriend_RequestAlreadySentMessage" xml:space="preserve">
     <value>You already sent a request to that player.</value>
   </data>
-  <data name="AddFriend_RequestErrorMessage" xml:space="preserve">
-    <value>The friend request could not be sent. Try again later.</value>
-  </data>
   <data name="AddFriend_RequestErrorTitle" xml:space="preserve">
     <value>Request not sent</value>
   </data>
@@ -581,9 +575,6 @@
   </data>
   <data name="FriendRequests_PageTitle" xml:space="preserve">
     <value>Friend requests</value>
-  </data>
-  <data name="FriendRequests_ProcessingErrorMessage" xml:space="preserve">
-    <value>The request could not be processed. Try again later.</value>
   </data>
   <data name="FriendRequests_ProcessingErrorTitle" xml:space="preserve">
     <value>Request not processed</value>
@@ -815,9 +806,6 @@
   </data>
 	<data name="Scoreboard_LevelColumn" xml:space="preserve">
     <value>Level</value>
-  </data>
-	<data name="Scoreboard_LoadingErrorMessage" xml:space="preserve">
-    <value>The scoreboard could not be loaded. Check your connection and try again.</value>
   </data>
 	<data name="Scoreboard_LoadingErrorTitle" xml:space="preserve">
     <value>Scoreboard unavailable</value>
@@ -1206,9 +1194,6 @@
 	<data name="Login_InvalidCredentialsMessage" xml:space="preserve">
     <value>The username or password is incorrect</value>
   </data>
-	<data name="Login_DatabaseErrorMessage" xml:space="preserve">
-    <value>The database could not be reached. Please try again in a few minutes</value>
-  </data>
 	<data name="Login_AccountLockedFormat" xml:space="preserve">
     <value>For security reasons, access to this account is temporarily locked. Try again in {0} minutes or reset your password</value>
   </data>
@@ -1467,14 +1452,8 @@
 	<data name="ReportPlayer_CommentTooLongMessage" xml:space="preserve">
     <value>The comment cannot be longer than 500 characters.</value>
   </data>
-	<data name="ReportPlayer_ErrorMessage" xml:space="preserve">
-    <value>The report could not be sent. Try again later.</value>
-  </data>
 	<data name="ReportPlayer_PlayerUnavailableMessage" xml:space="preserve">
     <value>This player cannot be reported.</value>
-  </data>
-	<data name="Registration_ServerErrorMessage" xml:space="preserve">
-    <value>The server could not be reached. Please try again in a few minutes.</value>
   </data>
 	<data name="ReportPlayer_ReasonCheating" xml:space="preserve">
     <value>Sospecha de trampa</value>
@@ -1533,12 +1512,6 @@
 	<data name="AwaitingInvite_RecipientRejectedMessage" xml:space="preserve">
     <value>{0} cannot play right now</value>
   </data>
-	<data name="Scoreboard_ConnectionErrorMessage" xml:space="preserve">
-    <value>Could not connect to the server. Check your connection and try again.</value>
-  </data>
-	<data name="Scoreboard_TimeoutMessage" xml:space="preserve">
-    <value>The server took too long to respond. Please try again in a moment.</value>
-  </data>
 	<data name="Application_UnexpectedErrorMessage" xml:space="preserve">
     <value>An unexpected error occurred and the game will close. Open it again to continue.</value>
   </data>
@@ -1547,15 +1520,6 @@
   </data>
 	<data name="Login_AccountDeletedMessage" xml:space="preserve">
     <value>This account was deleted and can no longer be used.</value>
-  </data>
-	<data name="Login_ServerUnavailableMessage" xml:space="preserve">
-    <value>The server is not available. Check your connection and try again.</value>
-  </data>
-	<data name="Login_TimeoutMessage" xml:space="preserve">
-    <value>The server took too long to answer. Try again.</value>
-  </data>
-	<data name="Login_ServerErrorMessage" xml:space="preserve">
-    <value>The server could not complete the sign in. Try again later.</value>
   </data>
 	<data name="Session_SignedInElsewhereTitle" xml:space="preserve">
     <value>Session closed</value>
@@ -1575,15 +1539,6 @@
 	<data name="GuestAccess_InvalidNameMessage" xml:space="preserve">
     <value>That name cannot be used. Try a different one.</value>
   </data>
-	<data name="GuestAccess_ServerUnavailableMessage" xml:space="preserve">
-    <value>The server is not available. Check your connection and try again.</value>
-  </data>
-	<data name="GuestAccess_TimeoutMessage" xml:space="preserve">
-    <value>The server took too long to answer. Try again.</value>
-  </data>
-	<data name="GuestAccess_ServerErrorMessage" xml:space="preserve">
-    <value>The server could not start your guest session. Try again later.</value>
-  </data>
 	<data name="AddFriend_PlayerUnavailableMessage" xml:space="preserve">
     <value>This player cannot receive friend requests.</value>
   </data>
@@ -1595,9 +1550,6 @@
   </data>
 	<data name="AddFriend_InvalidSearchMessage" xml:space="preserve">
     <value>Use only letters, numbers and underscores, up to 16 characters.</value>
-  </data>
-	<data name="AddFriend_SearchErrorMessage" xml:space="preserve">
-    <value>The search could not be completed. Try again later.</value>
   </data>
 	<data name="AddFriend_FriendStatus" xml:space="preserve">
     <value>Already your friend</value>
@@ -1613,9 +1565,6 @@
   </data>
 	<data name="FriendRequests_CancelButton" xml:space="preserve">
     <value>Cancel</value>
-  </data>
-	<data name="FriendRequests_LoadingErrorMessage" xml:space="preserve">
-    <value>The requests could not be loaded. Try again later.</value>
   </data>
 	<data name="FriendRequests_RequestUnavailableMessage" xml:space="preserve">
     <value>This request is no longer available.</value>
@@ -1664,9 +1613,6 @@
   </data>
 	<data name="Friends_FriendshipNotFoundMessage" xml:space="preserve">
     <value>That player is no longer your friend.</value>
-  </data>
-	<data name="Friends_RemoveErrorMessage" xml:space="preserve">
-    <value>The friend could not be removed. Try again later.</value>
   </data>
 	<data name="Game_RivalOnline" xml:space="preserve">
     <value>Online</value>
@@ -1719,16 +1665,25 @@
 	<data name="Profile_InvalidImageMessage" xml:space="preserve">
     <value>The image could not be saved. Choose another image.</value>
   </data>
-	<data name="Profile_ServerUnavailableMessage" xml:space="preserve">
-    <value>The server could not be reached. Try again in a moment.</value>
-  </data>
-	<data name="Block_ErrorMessage" xml:space="preserve">
-    <value>The request could not be completed. Try again later.</value>
-  </data>
 	<data name="Block_PlayerUnavailableMessage" xml:space="preserve">
     <value>This player cannot be blocked.</value>
   </data>
 	<data name="Friends_BlockedPlayersButton" xml:space="preserve">
     <value>Blocked players</value>
+  </data>
+	<data name="Service_ServerUnavailableMessage" xml:space="preserve">
+    <value>Could not connect to the server. Check your connection and try again.</value>
+  </data>
+	<data name="Service_TimeoutMessage" xml:space="preserve">
+    <value>The server took too long to respond. Try again in a moment.</value>
+  </data>
+	<data name="Service_DatabaseUnavailableMessage" xml:space="preserve">
+    <value>The server could not access the game data, so your request was not completed. Try again in a few minutes.</value>
+  </data>
+	<data name="Service_UnexpectedErrorMessage" xml:space="preserve">
+    <value>The server could not complete your request because of an unexpected error. Try again later.</value>
+  </data>
+	<data name="Service_SessionRejectedMessage" xml:space="preserve">
+    <value>Your session is no longer valid. Sign in again to continue.</value>
   </data>
 </root>

@@ -48,7 +48,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, PlayerSearchFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    PlayerSearchFailureMessage);
             }
 
             return players;
@@ -66,7 +69,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, FriendsQueryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    FriendsQueryFailureMessage);
             }
 
             return friends;
@@ -83,7 +89,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, FriendRemovalFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    FriendRemovalFailureMessage);
             }
         }
 
@@ -148,16 +157,6 @@ namespace CribbageRoyale.Server.Services
             summary.FriendsSinceUtc = RecordProjection.ToUtc(record.FriendsSince);
 
             return summary;
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException, string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

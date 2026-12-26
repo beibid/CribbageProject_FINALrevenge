@@ -91,8 +91,9 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
             }
             catch (FaultException<ServiceFault> serviceFaultException)
             {
-                RegisterFailure(ServiceFailureReason.ServerError, serviceFaultException);
-                result = buildFailedResult(ServiceFailureReason.ServerError, null);
+                ServiceFailureReason reason = ServiceFaultTranslator.ResolveReason(serviceFaultException.Detail);
+                RegisterServiceFault(reason, serviceFaultException);
+                result = buildFailedResult(reason, null);
             }
             catch (FaultException faultException)
             {
@@ -242,6 +243,16 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 exception,
                 "The sign in could not be completed. Reason: {Reason}.",
                 reason);
+            CloseChannel();
+        }
+
+        private void RegisterServiceFault(ServiceFailureReason reason, FaultException<ServiceFault> faultException)
+        {
+            _logger.LogError(
+                faultException,
+                "The server could not complete the sign in. Reason: {Reason}. CorrelationId: {CorrelationId}.",
+                reason,
+                faultException.Detail.CorrelationId);
             CloseChannel();
         }
 

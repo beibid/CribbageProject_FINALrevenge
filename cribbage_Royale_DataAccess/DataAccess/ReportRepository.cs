@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
-using System.Data.SqlClient;
 using System.Linq;
-using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
@@ -15,43 +11,16 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public string FindExistingReportFolio(int reporterAccountId, int reportedAccountId, int? matchId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QueryExistingReportFolio(context, reporterAccountId, reportedAccountId, matchId),
                 ExistingReportQueryFailureMessage);
         }
 
         public string SubmitReport(int reporterAccountId, int reportedAccountId, int? matchId, string reason, string comment)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => AddReport(context, reporterAccountId, reportedAccountId, matchId, reason, comment),
                 ReportCreationFailureMessage);
-        }
-
-        private TResult Execute<TResult>(Func<CribbageEntities, TResult> operation, string failureMessage)
-        {
-            TResult result;
-
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    result = operation(context);
-                }
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(failureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(failureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(failureMessage, sqlException);
-            }
-
-            return result;
         }
 
         private string QueryExistingReportFolio(CribbageEntities context, int reporterAccountId, int reportedAccountId, int? matchId)

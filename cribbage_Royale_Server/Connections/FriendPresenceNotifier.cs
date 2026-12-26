@@ -76,7 +76,7 @@ namespace CribbageRoyale.Server.Connections
             }
             catch (DataAccessException dataAccessException)
             {
-                RegisterNotificationFailure(dataAccessException, accountId);
+                RegisterFriendsQueryFailure(dataAccessException, accountId);
             }
             catch (InvalidOperationException invalidOperationException)
             {
@@ -93,6 +93,14 @@ namespace CribbageRoyale.Server.Connections
             _logger.LogError(
                 exception,
                 "The friends of account {AccountId} could not be notified of its presence.",
+                accountId);
+        }
+
+        private void RegisterFriendsQueryFailure(DataAccessException dataAccessException, int accountId)
+        {
+            _logger.LogCritical(
+                dataAccessException,
+                "The friends of account {AccountId} could not be read from the database.",
                 accountId);
         }
     }

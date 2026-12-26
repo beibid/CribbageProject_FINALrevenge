@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using cribbage_Royale_DataAccess.DataAccess;
 using cribbage_Royale_Server.Hosting;
 using CribbageRoyale.Server.Connections;
@@ -47,6 +48,7 @@ namespace CribbageRoyale.Server
         {
             ApplicationLogging.Initialize();
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+            TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
             StartServices();
             ApplicationLogging.Shutdown();
         }
@@ -58,6 +60,15 @@ namespace CribbageRoyale.Server
                 e.ExceptionObject as Exception,
                 "An unhandled exception stopped the server.");
             ApplicationLogging.Shutdown();
+        }
+
+        private static void TaskScheduler_UnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
+        {
+            ILogger logger = ApplicationLogging.CreateLogger<Program>();
+            logger.LogError(
+                e.Exception,
+                "A background task failed and its exception was never observed.");
+            e.SetObserved();
         }
 
         private static void StartServices()

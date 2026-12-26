@@ -3,7 +3,6 @@ using System.ServiceModel;
 using cribbage_Royale_DataAccess;
 using cribbage_Royale_DataAccess.DataAccess;
 using CribbageRoyale.Contracts.DataContracts;
-using CribbageRoyale.Contracts.FaultContracts;
 using CribbageRoyale.Contracts.ServiceContracts;
 using CribbageRoyale.Exceptions;
 using CribbageRoyale.Server.Faults;
@@ -40,23 +39,13 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildDataAccessFault(dataAccessException);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    "The player statistics view could not be queried. CorrelationId: {CorrelationId}.");
             }
 
             return scoreboardEntries;
-        }
-
-        private FaultException<ServiceFault> BuildDataAccessFault(DataAccessException dataAccessException)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(
-                dataAccessException,
-                "The player statistics view could not be queried. CorrelationId: {CorrelationId}.",
-                faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

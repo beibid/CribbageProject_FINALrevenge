@@ -121,6 +121,7 @@
     <Compile Include="Localization\LanguageManager.cs" />
     <Compile Include="Localization\ProfileMessages.cs" />
     <Compile Include="Localization\RegistrationMessages.cs" />
+    <Compile Include="Localization\ServiceFailureMessages.cs" />
     <Compile Include="Localization\ReportMessages.cs" />
     <Compile Include="Logging\ApplicationLogging.cs" />
     <Compile Include="Models\AvatarImage.cs" />
@@ -177,6 +178,7 @@
     <Compile Include="ServiceAccess\ReportResult.cs" />
     <Compile Include="ServiceAccess\ScoreboardResult.cs" />
     <Compile Include="ServiceAccess\ServiceFailureReason.cs" />
+    <Compile Include="ServiceAccess\ServiceFaultTranslator.cs" />
     <Compile Include="ServiceAccess\SessionRevokedEventArgs.cs" />
     <Compile Include="ServiceAccess\SessionTokenHeader.cs" />
     <Compile Include="ServiceAccess\SignInResult.cs" />

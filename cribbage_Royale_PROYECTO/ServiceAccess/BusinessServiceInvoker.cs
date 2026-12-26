@@ -98,8 +98,9 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
             }
             catch (FaultException<ServiceFault> serviceFaultException)
             {
-                RegisterFailure(ServiceFailureReason.ServerError, serviceFaultException);
-                result = buildFailedResult(ServiceFailureReason.ServerError, null);
+                ServiceFailureReason reason = ServiceFaultTranslator.ResolveReason(serviceFaultException.Detail);
+                RegisterServiceFault(reason, serviceFaultException);
+                result = buildFailedResult(reason, null);
             }
             catch (FaultException faultException)
             {
@@ -145,6 +146,16 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
                 "The operation on {Endpoint} could not be completed. Reason: {Reason}.",
                 _endpointName,
                 reason);
+        }
+
+        private void RegisterServiceFault(ServiceFailureReason reason, FaultException<ServiceFault> faultException)
+        {
+            _logger.LogError(
+                faultException,
+                "The server failed the operation on {Endpoint}. Reason: {Reason}. CorrelationId: {CorrelationId}.",
+                _endpointName,
+                reason,
+                faultException.Detail.CorrelationId);
         }
 
         private void RegisterConfigurationFailure(Exception exception)

@@ -47,7 +47,8 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
                     dataAccessException,
                     "The player could not be blocked. CorrelationId: {CorrelationId}.");
             }
@@ -64,7 +65,8 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
                     dataAccessException,
                     "The player could not be unblocked. CorrelationId: {CorrelationId}.");
             }
@@ -83,7 +85,8 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
                     dataAccessException,
                     "The blocked players could not be queried. CorrelationId: {CorrelationId}.");
             }
@@ -125,16 +128,6 @@ namespace CribbageRoyale.Server.Services
                 reason);
 
             return new FaultException<BlockFault>(fault, reason.ToString());
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException, string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

@@ -49,7 +49,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    "The report could not be saved. CorrelationId: {CorrelationId}.");
             }
 
             return receipt;
@@ -153,19 +156,6 @@ namespace CribbageRoyale.Server.Services
                 reason);
 
             return new FaultException<ReportFault>(fault, reason.ToString());
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(
-                dataAccessException,
-                "The report could not be saved. CorrelationId: {CorrelationId}.",
-                faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

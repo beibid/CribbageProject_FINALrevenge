@@ -94,13 +94,15 @@ namespace cribbage_Royale_PROYECTO.ServiceAccess
 
         private ScoreboardResult BuildServerFaultFailure(FaultException<ServiceFault> faultException)
         {
+            ServiceFailureReason reason = ServiceFaultTranslator.ResolveReason(faultException.Detail);
+
             _logger.LogError(
                 faultException,
-                "The scoreboard could not be retrieved. Code: {Code}. CorrelationId: {CorrelationId}.",
-                faultException.Detail.Code,
+                "The server could not retrieve the scoreboard. Reason: {Reason}. CorrelationId: {CorrelationId}.",
+                reason,
                 faultException.Detail.CorrelationId);
 
-            return new ScoreboardResult(false, ServiceFailureReason.ServerError, new List<ScoreboardEntry>());
+            return new ScoreboardResult(false, reason, new List<ScoreboardEntry>());
         }
 
         private ScoreboardResult BuildFailure(ServiceFailureReason reason, Exception exception)

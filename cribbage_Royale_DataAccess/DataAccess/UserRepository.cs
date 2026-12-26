@@ -1,11 +1,7 @@
 ﻿using System;
 using System.Data.Entity;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
-using System.Data.SqlClient;
 using System.Linq;
 using cribbage_Royale_DataAccess.Models;
-using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
@@ -13,6 +9,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
     {
         private const int MaximumFailedAttempts = 5;
         private const int LockoutMinutes = 15;
+        private const int UnknownAccountId = 0;
         private const string PendingVerificationStatus = "PENDING_VERIFICATION";
         private const string DefaultAvatar = "default_avatar";
         private const string DefaultLanguage = "es-MX";
@@ -33,315 +30,161 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public RegistrationOutcome RegisterAccount(string username, string email, string password)
         {
-            RegistrationOutcome outcome;
-
-            try
-            {
-                outcome = CreateAccount(username, email, password);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(RegistrationFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(RegistrationFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(RegistrationFailureMessage, updateException);
-            }
-
-            return outcome;
+            return DatabaseOperation.Run(
+                context => CreateAccount(context, username, email, password),
+                RegistrationFailureMessage);
         }
 
         public int GetUserId(string email)
         {
-            int userId = 0;
+            return DatabaseOperation.Run(context => QueryUserId(context, email), AccountIdQueryFailureMessage);
+        }
 
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.email == email);
+        public string GetAccountStatus(int accountId)
+        {
+            return DatabaseOperation.Run(
+                context => QueryAccountStatus(context, accountId),
+                AccountStatusQueryFailureMessage);
+        }
 
-                    if (account != null)
-                    {
-                        userId = account.account_id;
-                    }
-                }
-            }
-            catch (EntityException entityException)
+        public UserCredentials FindCredentials(string userNameOrEmail)
+        {
+            return DatabaseOperation.Run(
+                context => BuildCredentials(context, userNameOrEmail),
+                CredentialsQueryFailureMessage);
+        }
+
+        public void RegisterFailedAttempt(int accountId)
+        {
+            DatabaseOperation.Run(
+                context => ApplyFailedAttempt(context, accountId),
+                FailedAttemptUpdateFailureMessage);
+        }
+
+        public void RegisterSuccessfulAccess(int accountId)
+        {
+            DatabaseOperation.Run(
+                context => ApplySuccessfulAccess(context, accountId),
+                SuccessfulAccessUpdateFailureMessage);
+        }
+
+        public ProfileRecord GetOwnProfile(int accountId)
+        {
+            return DatabaseOperation.Run(context => QueryOwnProfile(context, accountId), ProfileQueryFailureMessage);
+        }
+
+        public void UpdateDisplayName(int accountId, string displayName)
+        {
+            DatabaseOperation.Run(
+                context => SaveDisplayName(context, accountId, displayName),
+                ProfileUpdateFailureMessage);
+        }
+
+        public bool ChangePassword(int accountId, string currentPassword, string newPassword)
+        {
+            return DatabaseOperation.Run(
+                context => SavePassword(context, accountId, currentPassword, newPassword),
+                PasswordUpdateFailureMessage);
+        }
+
+        public void UpdateAvatar(int accountId, byte[] image)
+        {
+            DatabaseOperation.Run(context => SaveAvatar(context, accountId, image), ProfileUpdateFailureMessage);
+        }
+
+        public bool DeleteAccount(int accountId, string password)
+        {
+            return DatabaseOperation.Run(
+                context => DeleteVerifiedAccount(context, accountId, password),
+                AccountDeletionFailureMessage);
+        }
+
+        private int QueryUserId(CribbageEntities context, string email)
+        {
+            int userId = UnknownAccountId;
+            account account = context.account.FirstOrDefault(user => user.email == email);
+
+            if (account != null)
             {
-                throw new DataAccessException(AccountIdQueryFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(AccountIdQueryFailureMessage, sqlException);
+                userId = account.account_id;
             }
 
             return userId;
         }
 
-        public string GetAccountStatus(int accountId)
+        private string QueryAccountStatus(CribbageEntities context, int accountId)
         {
             string status = string.Empty;
+            account account = context.account.FirstOrDefault(user => user.account_id == accountId);
 
-            try
+            if (account != null)
             {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
-
-                    if (account != null)
-                    {
-                        status = account.account_status;
-                    }
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(AccountStatusQueryFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(AccountStatusQueryFailureMessage, sqlException);
+                status = account.account_status;
             }
 
             return status;
         }
 
-        public UserCredentials FindCredentials(string userNameOrEmail)
-        {
-            UserCredentials credentials;
-
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    credentials = BuildCredentials(context, userNameOrEmail);
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(CredentialsQueryFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(CredentialsQueryFailureMessage, sqlException);
-            }
-
-            return credentials;
-        }
-
-        public void RegisterFailedAttempt(int accountId)
-        {
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
-
-                    if (account != null)
-                    {
-                        ApplyFailedAttempt(context, account);
-                    }
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(FailedAttemptUpdateFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(FailedAttemptUpdateFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(FailedAttemptUpdateFailureMessage, updateException);
-            }
-        }
-
-        public void RegisterSuccessfulAccess(int accountId)
-        {
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
-
-                    if (account != null)
-                    {
-                        ApplySuccessfulAccess(context, account);
-                    }
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(SuccessfulAccessUpdateFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(SuccessfulAccessUpdateFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(SuccessfulAccessUpdateFailureMessage, updateException);
-            }
-        }
-
-        public ProfileRecord GetOwnProfile(int accountId)
+        private ProfileRecord QueryOwnProfile(CribbageEntities context, int accountId)
         {
             ProfileRecord record = new ProfileRecord();
+            account account = context.account.FirstOrDefault(user => user.account_id == accountId);
+            player_profile profile = context.player_profile.FirstOrDefault(item => item.account_id == accountId);
 
-            try
+            if (account != null && profile != null)
             {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
-                    player_profile profile = context.player_profile.FirstOrDefault(
-                        item => item.account_id == accountId);
-
-                    if (account != null && profile != null)
-                    {
-                        FillProfileRecord(record, account, profile);
-                    }
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(ProfileQueryFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(ProfileQueryFailureMessage, sqlException);
+                FillProfileRecord(record, account, profile);
             }
 
             return record;
         }
 
-        public void UpdateDisplayName(int accountId, string displayName)
+        private void SaveDisplayName(CribbageEntities context, int accountId, string displayName)
         {
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    player_profile profile = context.player_profile.FirstOrDefault(
-                        item => item.account_id == accountId);
+            player_profile profile = context.player_profile.FirstOrDefault(item => item.account_id == accountId);
 
-                    if (profile != null)
-                    {
-                        profile.display_name = displayName;
-                        context.SaveChanges();
-                    }
-                }
-            }
-            catch (EntityException entityException)
+            if (profile != null)
             {
-                throw new DataAccessException(ProfileUpdateFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(ProfileUpdateFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(ProfileUpdateFailureMessage, updateException);
+                profile.display_name = displayName;
+                context.SaveChanges();
             }
         }
 
-        public bool ChangePassword(int accountId, string currentPassword, string newPassword)
+        private bool SavePassword(CribbageEntities context, int accountId, string currentPassword, string newPassword)
         {
             bool isChanged = false;
+            account account = context.account.FirstOrDefault(user => user.account_id == accountId);
 
-            try
+            if (account != null && IsPasswordCorrect(currentPassword, account.password_hash))
             {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
-
-                    if (account != null && IsPasswordCorrect(currentPassword, account.password_hash))
-                    {
-                        account.password_hash = BCrypt.Net.BCrypt.HashPassword(newPassword);
-                        context.SaveChanges();
-                        isChanged = true;
-                    }
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(PasswordUpdateFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(PasswordUpdateFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(PasswordUpdateFailureMessage, updateException);
+                account.password_hash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+                context.SaveChanges();
+                isChanged = true;
             }
 
             return isChanged;
         }
 
-        public void UpdateAvatar(int accountId, byte[] image)
+        private void SaveAvatar(CribbageEntities context, int accountId, byte[] image)
         {
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    player_profile profile = context.player_profile.FirstOrDefault(
-                        item => item.account_id == accountId);
+            player_profile profile = context.player_profile.FirstOrDefault(item => item.account_id == accountId);
 
-                    if (profile != null)
-                    {
-                        profile.avatar_image = image;
-                        context.SaveChanges();
-                    }
-                }
-            }
-            catch (EntityException entityException)
+            if (profile != null)
             {
-                throw new DataAccessException(ProfileUpdateFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(ProfileUpdateFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(ProfileUpdateFailureMessage, updateException);
+                profile.avatar_image = image;
+                context.SaveChanges();
             }
         }
 
-        public bool DeleteAccount(int accountId, string password)
+        private bool DeleteVerifiedAccount(CribbageEntities context, int accountId, string password)
         {
             bool isDeleted = false;
+            account account = context.account.FirstOrDefault(user => user.account_id == accountId);
 
-            try
+            if (account != null && IsPasswordCorrect(password, account.password_hash))
             {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    account account = context.account.FirstOrDefault(user => user.account_id == accountId);
-
-                    if (account != null && IsPasswordCorrect(password, account.password_hash))
-                    {
-                        MarkAccountAsDeleted(context, account);
-                        isDeleted = true;
-                    }
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(AccountDeletionFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(AccountDeletionFailureMessage, sqlException);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(AccountDeletionFailureMessage, updateException);
+                MarkAccountAsDeleted(context, account);
+                isDeleted = true;
             }
 
             return isDeleted;
@@ -443,40 +286,48 @@ namespace cribbage_Royale_DataAccess.DataAccess
             return isCorrect;
         }
 
-        private void ApplyFailedAttempt(CribbageEntities context, account account)
+        private void ApplyFailedAttempt(CribbageEntities context, int accountId)
         {
-            account.failed_attempts = (byte)(account.failed_attempts + 1);
+            account account = context.account.FirstOrDefault(user => user.account_id == accountId);
 
-            if (account.failed_attempts >= MaximumFailedAttempts)
+            if (account != null)
+            {
+                account.failed_attempts = (byte)(account.failed_attempts + 1);
+
+                if (account.failed_attempts >= MaximumFailedAttempts)
+                {
+                    account.failed_attempts = 0;
+                    account.lockout_ends_at = DateTime.Now.AddMinutes(LockoutMinutes);
+                }
+
+                context.SaveChanges();
+            }
+        }
+
+        private void ApplySuccessfulAccess(CribbageEntities context, int accountId)
+        {
+            account account = context.account.FirstOrDefault(user => user.account_id == accountId);
+
+            if (account != null)
             {
                 account.failed_attempts = 0;
-                account.lockout_ends_at = DateTime.Now.AddMinutes(LockoutMinutes);
+                account.lockout_ends_at = null;
+                context.SaveChanges();
             }
-
-            context.SaveChanges();
         }
 
-        private void ApplySuccessfulAccess(CribbageEntities context, account account)
-        {
-            account.failed_attempts = 0;
-            account.lockout_ends_at = null;
-            context.SaveChanges();
-        }
-
-        private RegistrationOutcome CreateAccount(string username, string email, string password)
+        private RegistrationOutcome CreateAccount(
+            CribbageEntities context, string username, string email, string password)
         {
             RegistrationOutcome outcome;
 
-            using (CribbageEntities context = new CribbageEntities())
+            if (IsUsernameTaken(context, username))
             {
-                if (IsUsernameTaken(context, username))
-                {
-                    outcome = RegistrationOutcome.UsernameAlreadyTaken;
-                }
-                else
-                {
-                    outcome = EvaluateEmailAvailability(context, username, email, password);
-                }
+                outcome = RegistrationOutcome.UsernameAlreadyTaken;
+            }
+            else
+            {
+                outcome = EvaluateEmailAvailability(context, username, email, password);
             }
 
             return outcome;
