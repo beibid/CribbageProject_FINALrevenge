@@ -1,13 +1,9 @@
 ﻿using System;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
-using System.Data.SqlClient;
 using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using cribbage_Royale_DataAccess.Models;
-using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
@@ -30,126 +26,59 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public string CreateCode(int userId, string purpose, string email)
         {
-            string code;
-
-            try
-            {
-                code = SaveCode(userId, purpose, email);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(CodeCreationFailureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(CodeCreationFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(CodeCreationFailureMessage, sqlException);
-            }
-
-            return code;
+            return DatabaseOperation.Run(
+                context => SaveCode(context, userId, purpose, email),
+                CodeCreationFailureMessage);
         }
 
         public CodeValidationOutcome ValidateAccountCode(string email, string code)
         {
-            CodeValidationOutcome outcome;
-
-            try
-            {
-                outcome = EvaluateAccount(email, code);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(CodeValidationFailureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(CodeValidationFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(CodeValidationFailureMessage, sqlException);
-            }
-
-            return outcome;
+            return DatabaseOperation.Run(
+                context => EvaluateAccount(context, email, code),
+                CodeValidationFailureMessage);
         }
 
         public CodeValidationOutcome ResetPassword(string email, string code, string newPassword)
         {
-            CodeValidationOutcome outcome;
-
-            try
-            {
-                outcome = EvaluatePasswordReset(email, code, newPassword);
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(PasswordResetFailureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(PasswordResetFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(PasswordResetFailureMessage, sqlException);
-            }
-
-            return outcome;
+            return DatabaseOperation.Run(
+                context => EvaluatePasswordReset(context, email, code, newPassword),
+                PasswordResetFailureMessage);
         }
 
         public void DiscardUnusedCodes(int userId, string purpose)
         {
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    DiscardUnusedCodes(context, userId, purpose);
-                    context.SaveChanges();
-                }
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(CodeDiscardFailureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(CodeDiscardFailureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(CodeDiscardFailureMessage, sqlException);
-            }
+            DatabaseOperation.Run(context => SaveDiscardedCodes(context, userId, purpose), CodeDiscardFailureMessage);
         }
 
-        private string SaveCode(int userId, string purpose, string email)
+        private string SaveCode(CribbageEntities context, int userId, string purpose, string email)
         {
             string code = GenerateCode();
 
-            using (CribbageEntities context = new CribbageEntities())
+            if (purpose == PasswordResetPurpose)
             {
-                if (purpose == PasswordResetPurpose)
-                {
-                    DiscardUnusedCodes(context, userId, purpose);
-                }
-
-                verification_code verificationCode = new verification_code
-                {
-                    account_id = userId,
-                    code_type = purpose,
-                    code_value = ComputeHash(code),
-                    target_email = email,
-                    created_at = DateTime.Now,
-                    expires_at = DateTime.Now.AddHours(CodeValidityHours)
-                };
-
-                context.verification_code.Add(verificationCode);
-                context.SaveChanges();
+                DiscardUnusedCodes(context, userId, purpose);
             }
 
+            verification_code verificationCode = new verification_code
+            {
+                account_id = userId,
+                code_type = purpose,
+                code_value = ComputeHash(code),
+                target_email = email,
+                created_at = DateTime.Now,
+                expires_at = DateTime.Now.AddHours(CodeValidityHours)
+            };
+
+            context.verification_code.Add(verificationCode);
+            context.SaveChanges();
+
             return code;
+        }
+
+        private void SaveDiscardedCodes(CribbageEntities context, int userId, string purpose)
+        {
+            DiscardUnusedCodes(context, userId, purpose);
+            context.SaveChanges();
         }
 
         private void DiscardUnusedCodes(CribbageEntities context, int userId, string purpose)
@@ -166,30 +95,26 @@ namespace cribbage_Royale_DataAccess.DataAccess
             }
         }
 
-        private CodeValidationOutcome EvaluateAccount(string email, string code)
+        private CodeValidationOutcome EvaluateAccount(CribbageEntities context, string email, string code)
         {
             CodeValidationOutcome outcome;
+            account account = context.account.FirstOrDefault(user => user.email == email);
 
-            using (CribbageEntities context = new CribbageEntities())
+            if (account == null)
             {
-                account account = context.account.FirstOrDefault(user => user.email == email);
-
-                if (account == null)
-                {
-                    outcome = CodeValidationOutcome.InvalidCode;
-                }
-                else if (account.account_status == AccountStatus.Verified)
-                {
-                    outcome = CodeValidationOutcome.AccountAlreadyVerified;
-                }
-                else if (account.account_status != AccountStatus.PendingVerification)
-                {
-                    outcome = CodeValidationOutcome.InvalidCode;
-                }
-                else
-                {
-                    outcome = EvaluateStoredCode(context, account, code);
-                }
+                outcome = CodeValidationOutcome.InvalidCode;
+            }
+            else if (account.account_status == AccountStatus.Verified)
+            {
+                outcome = CodeValidationOutcome.AccountAlreadyVerified;
+            }
+            else if (account.account_status != AccountStatus.PendingVerification)
+            {
+                outcome = CodeValidationOutcome.InvalidCode;
+            }
+            else
+            {
+                outcome = EvaluateStoredCode(context, account, code);
             }
 
             return outcome;
@@ -227,18 +152,15 @@ namespace cribbage_Royale_DataAccess.DataAccess
             context.SaveChanges();
         }
 
-        private CodeValidationOutcome EvaluatePasswordReset(string email, string code, string newPassword)
+        private CodeValidationOutcome EvaluatePasswordReset(
+            CribbageEntities context, string email, string code, string newPassword)
         {
             CodeValidationOutcome outcome = CodeValidationOutcome.InvalidCode;
+            account account = context.account.FirstOrDefault(user => user.email == email);
 
-            using (CribbageEntities context = new CribbageEntities())
+            if (account != null && account.account_status == AccountStatus.Verified)
             {
-                account account = context.account.FirstOrDefault(user => user.email == email);
-
-                if (account != null && account.account_status == AccountStatus.Verified)
-                {
-                    outcome = EvaluateResetCode(context, account, code, newPassword);
-                }
+                outcome = EvaluateResetCode(context, account, code, newPassword);
             }
 
             return outcome;

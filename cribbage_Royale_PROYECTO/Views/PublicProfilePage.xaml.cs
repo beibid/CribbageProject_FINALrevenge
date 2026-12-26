@@ -111,10 +111,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
-        private async Task ProcessFriendshipResultAsync(
-            FriendshipOperationResult result,
-            string successMessage,
-            string errorMessage)
+        private async Task ProcessFriendshipResultAsync(FriendshipOperationResult result, string successMessage)
         {
             if (result.Succeeded)
             {
@@ -128,7 +125,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), errorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(result.Reason));
             }
 
             await LoadProfileAsync();
@@ -158,10 +155,7 @@ namespace cribbage_Royale_PROYECTO.Views
                     CurrentSession.SessionToken,
                     _targetAccountId);
 
-                await ProcessFriendshipResultAsync(
-                    result,
-                    Lang.Dialog_FriendRequestSentMessage,
-                    Lang.AddFriend_RequestErrorMessage);
+                await ProcessFriendshipResultAsync(result, Lang.Dialog_FriendRequestSentMessage);
             }
         }
 
@@ -174,10 +168,7 @@ namespace cribbage_Royale_PROYECTO.Views
                     CurrentSession.SessionToken,
                     _profile.PendingRequestId);
 
-                await ProcessFriendshipResultAsync(
-                    result,
-                    Lang.Dialog_RequestCancelledMessage,
-                    Lang.FriendRequests_ProcessingErrorMessage);
+                await ProcessFriendshipResultAsync(result, Lang.Dialog_RequestCancelledMessage);
             }
         }
 
@@ -206,10 +197,7 @@ namespace cribbage_Royale_PROYECTO.Views
                 _profile.PendingRequestId,
                 isAccepted);
 
-            await ProcessFriendshipResultAsync(
-                result,
-                ResolveResponseMessage(isAccepted),
-                Lang.FriendRequests_ProcessingErrorMessage);
+            await ProcessFriendshipResultAsync(result, ResolveResponseMessage(isAccepted));
         }
 
         private async void RemoveFriendButton_Click(object sender, RoutedEventArgs e)
@@ -221,10 +209,7 @@ namespace cribbage_Royale_PROYECTO.Views
                     CurrentSession.SessionToken,
                     _targetAccountId);
 
-                await ProcessFriendshipResultAsync(
-                    result,
-                    Lang.Dialog_FriendRemovedMessage,
-                    Lang.Friends_RemoveErrorMessage);
+                await ProcessFriendshipResultAsync(result, Lang.Dialog_FriendRemovedMessage);
             }
         }
 

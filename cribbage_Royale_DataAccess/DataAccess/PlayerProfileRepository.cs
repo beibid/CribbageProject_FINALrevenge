@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Data.Entity.Core;
-using System.Data.SqlClient;
 using System.Linq;
 using cribbage_Royale_DataAccess.Models;
-using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
@@ -16,37 +13,16 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public bool IsAccountAvailable(int accountId)
         {
-            return Execute(context => IsVerifiedAccount(context, accountId), AvailabilityQueryFailureMessage);
+            return DatabaseOperation.Run(
+                context => IsVerifiedAccount(context, accountId),
+                AvailabilityQueryFailureMessage);
         }
 
         public PublicProfileSummary GetPublicProfile(int viewerAccountId, int targetAccountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => BuildPublicProfile(context, viewerAccountId, targetAccountId),
                 PublicProfileQueryFailureMessage);
-        }
-
-        private TResult Execute<TResult>(Func<CribbageEntities, TResult> operation, string failureMessage)
-        {
-            TResult result;
-
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    result = operation(context);
-                }
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(failureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(failureMessage, sqlException);
-            }
-
-            return result;
         }
 
         private bool IsVerifiedAccount(CribbageEntities context, int accountId)

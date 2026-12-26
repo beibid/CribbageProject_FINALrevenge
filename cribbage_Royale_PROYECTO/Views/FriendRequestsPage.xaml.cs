@@ -89,7 +89,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.FriendRequests_LoadingErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(result.Reason));
             }
         }
 
@@ -130,7 +130,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.FriendRequests_ProcessingErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(result.Reason));
             }
 
             await LoadRequestsAsync();

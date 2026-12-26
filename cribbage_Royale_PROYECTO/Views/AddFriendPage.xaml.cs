@@ -109,7 +109,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.AddFriend_SearchErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(result.Reason));
             }
         }
 
@@ -139,7 +139,7 @@ namespace cribbage_Royale_PROYECTO.Views
             }
             else
             {
-                MessageDialog.ShowError(Window.GetWindow(this), Lang.AddFriend_RequestErrorMessage);
+                MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(result.Reason));
             }
         }
 

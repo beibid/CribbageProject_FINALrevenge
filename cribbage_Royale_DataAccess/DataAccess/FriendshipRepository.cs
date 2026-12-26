@@ -1,10 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity.Core;
-using System.Data.Entity.Infrastructure;
-using System.Data.SqlClient;
 using System.Linq;
-using CribbageRoyale.Exceptions;
 
 namespace cribbage_Royale_DataAccess.DataAccess
 {
@@ -25,29 +21,35 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public long CreateFriendRequest(int senderAccountId, int recipientAccountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => AddFriendRequest(context, senderAccountId, recipientAccountId),
                 RequestCreationFailureMessage);
         }
 
         public bool TryAcceptFriendRequest(long requestId)
         {
-            return Execute(context => AcceptPendingRequest(context, requestId), RequestResponseFailureMessage);
+            return DatabaseOperation.Run(
+                context => AcceptPendingRequest(context, requestId),
+                RequestResponseFailureMessage);
         }
 
         public bool TryRejectFriendRequest(long requestId)
         {
-            return Execute(context => RemovePendingRequest(context, requestId), RequestResponseFailureMessage);
+            return DatabaseOperation.Run(
+                context => RemovePendingRequest(context, requestId),
+                RequestResponseFailureMessage);
         }
 
         public bool TryCancelFriendRequest(long requestId)
         {
-            return Execute(context => RemovePendingRequest(context, requestId), RequestCancellationFailureMessage);
+            return DatabaseOperation.Run(
+                context => RemovePendingRequest(context, requestId),
+                RequestCancellationFailureMessage);
         }
 
         public bool TryGetPendingRequest(long requestId, out FriendRequestRecord request)
         {
-            List<FriendRequestRecord> requests = Execute(
+            List<FriendRequestRecord> requests = DatabaseOperation.Run(
                 context => QueryPendingRequestRecords(context, requestId),
                 RelationshipQueryFailureMessage);
 
@@ -58,14 +60,14 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public List<PendingFriendRequestRecord> GetPendingFriendRequests(int accountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QueryPendingRequestsOf(context, accountId),
                 PendingRequestsQueryFailureMessage);
         }
 
         public void RespondToFriendRequest(int recipientAccountId, int senderAccountId, bool isAccepted)
         {
-            ExecuteWrite(
+            DatabaseOperation.Run(
                 context => ResolveRequests(
                     context,
                     QueryPendingRequests(context, senderAccountId, recipientAccountId),
@@ -75,7 +77,7 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public void CancelFriendRequest(int senderAccountId, int recipientAccountId)
         {
-            ExecuteWrite(
+            DatabaseOperation.Run(
                 context => RemoveFriendships(
                     context,
                     QueryPendingRequests(context, senderAccountId, recipientAccountId)),
@@ -89,118 +91,70 @@ namespace cribbage_Royale_DataAccess.DataAccess
 
         public bool TryRemoveFriend(int firstAccountId, int secondAccountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => RemoveAcceptedFriendships(context, firstAccountId, secondAccountId),
                 FriendRemovalFailureMessage);
         }
 
         public List<FriendRecord> GetFriends(int accountId)
         {
-            return Execute(context => QueryFriends(context, accountId), FriendsQueryFailureMessage);
+            return DatabaseOperation.Run(context => QueryFriends(context, accountId), FriendsQueryFailureMessage);
         }
 
         public List<int> GetFriendIds(int accountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QueryFriendships(context, accountId).Keys.ToList(),
                 FriendsQueryFailureMessage);
         }
 
         public List<PlayerRecord> SearchPlayers(int searcherAccountId, string searchText)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QueryPlayers(context, searcherAccountId, searchText),
                 PlayerSearchFailureMessage);
         }
 
         public List<int> GetSentRequestRecipientIds(int accountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QuerySentRequestRecipientIds(context, accountId),
                 RelationshipQueryFailureMessage);
         }
 
         public List<int> GetReceivedRequestSenderIds(int accountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QueryReceivedRequestSenderIds(context, accountId),
                 RelationshipQueryFailureMessage);
         }
 
         public bool IsAccountAvailable(int accountId)
         {
-            return Execute(context => IsVerifiedAccount(context, accountId), RelationshipQueryFailureMessage);
+            return DatabaseOperation.Run(
+                context => IsVerifiedAccount(context, accountId),
+                RelationshipQueryFailureMessage);
         }
 
         public bool AreFriends(int firstAccountId, int secondAccountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => QueryAcceptedFriendships(context, firstAccountId, secondAccountId).Count > 0,
                 RelationshipQueryFailureMessage);
         }
 
         public bool HasPendingRequest(int firstAccountId, int secondAccountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => HasPendingRequestInEitherDirection(context, firstAccountId, secondAccountId),
                 RelationshipQueryFailureMessage);
         }
 
         public bool HasBlock(int firstAccountId, int secondAccountId)
         {
-            return Execute(
+            return DatabaseOperation.Run(
                 context => HasBlockInEitherDirection(context, firstAccountId, secondAccountId),
                 RelationshipQueryFailureMessage);
-        }
-
-        private void ExecuteWrite(Action<CribbageEntities> writeOperation, string failureMessage)
-        {
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    writeOperation(context);
-                }
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(failureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(failureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(failureMessage, sqlException);
-            }
-        }
-
-        private TResult Execute<TResult>(Func<CribbageEntities, TResult> operation, string failureMessage)
-        {
-            TResult result;
-
-            try
-            {
-                using (CribbageEntities context = new CribbageEntities())
-                {
-                    result = operation(context);
-                }
-            }
-            catch (DbUpdateException updateException)
-            {
-                throw new DataAccessException(failureMessage, updateException);
-            }
-            catch (EntityException entityException)
-            {
-                throw new DataAccessException(failureMessage, entityException);
-            }
-            catch (SqlException sqlException)
-            {
-                throw new DataAccessException(failureMessage, sqlException);
-            }
-
-            return result;
         }
 
         private long AddFriendRequest(CribbageEntities context, int senderAccountId, int recipientAccountId)

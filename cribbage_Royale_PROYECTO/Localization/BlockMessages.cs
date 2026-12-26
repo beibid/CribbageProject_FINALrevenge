@@ -7,7 +7,7 @@ namespace cribbage_Royale_PROYECTO.Localization
     {
         public static string Resolve(BlockResult result)
         {
-            string message = Lang.Block_ErrorMessage;
+            string message = ServiceFailureMessages.Resolve(result.Reason);
 
             if (result.Reason == ServiceFailureReason.RequestRejected)
             {

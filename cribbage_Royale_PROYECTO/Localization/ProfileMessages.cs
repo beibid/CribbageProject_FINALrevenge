@@ -26,7 +26,7 @@ namespace cribbage_Royale_PROYECTO.Localization
             }
             else
             {
-                message = ResolveServiceFailure(reason);
+                message = ServiceFailureMessages.Resolve(reason);
             }
 
             return message;
@@ -55,20 +55,8 @@ namespace cribbage_Royale_PROYECTO.Localization
                     message = Lang.PublicProfile_PlayerUnavailableMessage;
                     break;
                 default:
-                    message = Lang.Application_UnexpectedErrorMessage;
+                    message = Lang.Service_UnexpectedErrorMessage;
                     break;
-            }
-
-            return message;
-        }
-
-        private static string ResolveServiceFailure(ServiceFailureReason reason)
-        {
-            string message = Lang.Application_UnexpectedErrorMessage;
-
-            if (reason == ServiceFailureReason.ServerUnavailable || reason == ServiceFailureReason.Timeout)
-            {
-                message = Lang.Profile_ServerUnavailableMessage;
             }
 
             return message;

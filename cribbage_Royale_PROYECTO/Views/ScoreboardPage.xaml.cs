@@ -1,10 +1,10 @@
-﻿using cribbage_Royale_PROYECTO.Logging;
+﻿using cribbage_Royale_PROYECTO.Localization;
+using cribbage_Royale_PROYECTO.Logging;
 using cribbage_Royale_PROYECTO.Models;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Views.Dialogs;
 using CribbageRoyale.Contracts.DataContracts;
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -55,27 +55,7 @@ namespace cribbage_Royale_PROYECTO.Views
         private void ShowLoadingFailure(ServiceFailureReason reason)
         {
             ShowRanking(new List<ScoreboardItem>());
-            MessageDialog.ShowError(Window.GetWindow(this), BuildFailureMessage(reason));
-        }
-
-        private string BuildFailureMessage(ServiceFailureReason reason)
-        {
-            string message;
-
-            switch (reason)
-            {
-                case ServiceFailureReason.Timeout:
-                    message = Lang.Scoreboard_TimeoutMessage;
-                    break;
-                case ServiceFailureReason.ServerError:
-                    message = Lang.Scoreboard_LoadingErrorMessage;
-                    break;
-                default:
-                    message = Lang.Scoreboard_ConnectionErrorMessage;
-                    break;
-            }
-
-            return message;
+            MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(reason));
         }
 
         private List<ScoreboardItem> BuildScoreboardItems(List<ScoreboardEntry> ranking)

@@ -29,6 +29,7 @@ namespace CribbageRoyale.Server.Logging
 
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Information()
+                .WriteTo.Console(outputTemplate: OutputTemplate)
                 .WriteTo.File(
                     Path.Combine(logFolder, LogFileName),
                     rollingInterval: RollingInterval.Day,

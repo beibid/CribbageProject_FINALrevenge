@@ -63,7 +63,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, ProfileQueryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    ProfileQueryFailureMessage);
             }
 
             return profile;
@@ -80,7 +83,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, ProfileUpdateFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    ProfileUpdateFailureMessage);
             }
         }
 
@@ -97,7 +103,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, ProfileUpdateFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    ProfileUpdateFailureMessage);
             }
         }
 
@@ -112,7 +121,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, ProfileUpdateFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    ProfileUpdateFailureMessage);
             }
         }
 
@@ -130,7 +142,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, ProfileQueryFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    ProfileQueryFailureMessage);
             }
 
             return profile;
@@ -150,7 +165,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException, AccountDeletionFailureMessage);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    AccountDeletionFailureMessage);
             }
 
             _logger.LogInformation("The account {AccountId} was deleted.", caller.AccountId);
@@ -252,16 +270,6 @@ namespace CribbageRoyale.Server.Services
                 reason);
 
             return new FaultException<ProfileFault>(fault, reason.ToString());
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException, string message)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(dataAccessException, message, faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

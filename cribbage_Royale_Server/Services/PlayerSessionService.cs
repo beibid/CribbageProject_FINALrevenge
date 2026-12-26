@@ -36,7 +36,10 @@ namespace CribbageRoyale.Server.Services
             }
             catch (DataAccessException dataAccessException)
             {
-                throw BuildServiceFault(dataAccessException);
+                throw ServiceFaultBuilder.BuildDataAccessFault(
+                    _logger,
+                    dataAccessException,
+                    "The log in could not be completed. CorrelationId: {CorrelationId}.");
             }
 
             return session;
@@ -180,19 +183,6 @@ namespace CribbageRoyale.Server.Services
                 _currentAccount = null;
                 _currentToken = null;
             }
-        }
-
-        private FaultException<ServiceFault> BuildServiceFault(DataAccessException dataAccessException)
-        {
-            FaultException<ServiceFault> faultException =
-                ServiceFaultBuilder.Build(ServiceFaultCode.DataAccessFailure);
-
-            _logger.LogError(
-                dataAccessException,
-                "The log in could not be completed. CorrelationId: {CorrelationId}.",
-                faultException.Detail.CorrelationId);
-
-            return faultException;
         }
     }
 }

@@ -70,7 +70,7 @@ namespace CribbageRoyale.Server.Tests.Connections
         }
 
         [TestMethod]
-        public void PlayerConnects_RepositoryFails_LogsErrorWithoutNotifying()
+        public void PlayerConnects_RepositoryFails_LogsCriticalWithoutNotifying()
         {
             _friendshipRepositoryMock
                 .Setup(repository => repository.GetFriendIds(AccountId))
@@ -81,7 +81,7 @@ namespace CribbageRoyale.Server.Tests.Connections
             VerifyNoNotificationSent();
             _loggerMock.Verify(
                 logger => logger.Log(
-                    LogLevel.Error,
+                    LogLevel.Critical,
                     It.IsAny<EventId>(),
                     It.IsAny<It.IsAnyType>(),
                     It.IsAny<DataAccessException>(),

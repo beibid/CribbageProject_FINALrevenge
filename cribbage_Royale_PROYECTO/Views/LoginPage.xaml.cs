@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using CribbageRoyale.Contracts.FaultContracts;
+using cribbage_Royale_PROYECTO.Localization;
 using cribbage_Royale_PROYECTO.Properties.Langs;
 using cribbage_Royale_PROYECTO.ServiceAccess;
 using cribbage_Royale_PROYECTO.Session;
@@ -94,19 +95,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void ShowServiceFailure(ServiceFailureReason reason)
         {
-            switch (reason)
-            {
-                case ServiceFailureReason.Timeout:
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Login_TimeoutMessage);
-                    break;
-                case ServiceFailureReason.ServerError:
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Login_ServerErrorMessage);
-                    break;
-                case ServiceFailureReason.ServerUnavailable:
-                default:
-                    MessageDialog.ShowError(Window.GetWindow(this), Lang.Login_ServerUnavailableMessage);
-                    break;
-            }
+            MessageDialog.ShowError(Window.GetWindow(this), ServiceFailureMessages.Resolve(reason));
         }
 
         private void ProcessSignInResult(SignInResult result)

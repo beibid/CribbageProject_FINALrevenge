@@ -96,20 +96,14 @@
     <Compile Include="crib_view.cs">
       <DependentUpon>CribbageModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="DataAccess\AbandonmentOutcome.cs" />
     <Compile Include="DataAccess\AccountStatus.cs" />
+    <Compile Include="DataAccess\DatabaseOperation.cs" />
     <Compile Include="DataAccess\BlockRepository.cs" />
-    <Compile Include="DataAccess\CardInMatchState.cs" />
     <Compile Include="DataAccess\FriendRecord.cs" />
     <Compile Include="DataAccess\FriendRequestRecord.cs" />
     <Compile Include="DataAccess\FriendshipRepository.cs" />
     <Compile Include="DataAccess\FriendshipStatus.cs" />
-    <Compile Include="DataAccess\HandState.cs" />
     <Compile Include="DataAccess\IFriendshipRepository.cs" />
-    <Compile Include="DataAccess\InvitationAcceptOutcome.cs" />
-    <Compile Include="DataAccess\InvitationCreationOutcome.cs" />
-    <Compile Include="DataAccess\InvitationRepository.cs" />
-    <Compile Include="DataAccess\InvitationStatus.cs" />
     <Compile Include="DataAccess\IScoreboardRepository.cs" />
     <Compile Include="DataAccess\IPlayerProfileRepository.cs" />
     <Compile Include="DataAccess\IBlockRepository.cs" />
@@ -117,7 +111,6 @@
     <Compile Include="DataAccess\IUserRepository.cs" />
     <Compile Include="DataAccess\IVerificationCodeRepository.cs" />
     <Compile Include="DataAccess\MatchOrigin.cs" />
-    <Compile Include="DataAccess\MatchRepository.cs" />
     <Compile Include="DataAccess\MatchStatus.cs" />
     <Compile Include="DataAccess\MatchTerminationReason.cs" />
     <Compile Include="DataAccess\PendingFriendRequestRecord.cs" />
@@ -156,16 +149,10 @@
     <Compile Include="Models\AuthenticationOutcome.cs" />
     <Compile Include="Models\AuthenticationResult.cs" />
     <Compile Include="Models\BlockedPlayerSummary.cs" />
-    <Compile Include="Models\CardTextFormatter.cs" />
     <Compile Include="Models\CodeValidationOutcome.cs" />
-    <Compile Include="Models\InvitationCreationResult.cs" />
-    <Compile Include="Models\InvitationResponseResult.cs" />
-    <Compile Include="Models\MatchInformationSummary.cs" />
-    <Compile Include="Models\MatchInvitationSummary.cs" />
     <Compile Include="Models\PublicProfileSummary.cs" />
     <Compile Include="Models\RegistrationOutcome.cs" />
     <Compile Include="Models\ReportReasonOption.cs" />
-    <Compile Include="Models\UnfinishedMatchSummary.cs" />
     <Compile Include="pegging_play.cs">
       <DependentUpon>CribbageModel.tt</DependentUpon>
     </Compile>
