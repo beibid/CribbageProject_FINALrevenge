@@ -32,6 +32,7 @@ namespace CribbageRoyale.Server.Services
             EnsurePhaseAllowsDiscard(match);
             Discard(match, caller.AccountId, discard.Cards);
             SendStateToBoth(match, caller.AccountId, ResolveDiscardEvent(match));
+            CloseWhenFinished(match, caller.AccountId);
         }
 
         public void PlayCard(CardPlay play)

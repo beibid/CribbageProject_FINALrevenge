@@ -21,6 +21,12 @@ namespace CribbageRoyale.Rules
             Shuffle();
         }
 
+        internal Deck(List<Card> orderedCards)
+        {
+            _cards = new List<Card>(orderedCards);
+            _nextCardIndex = 0;
+        }
+
         public int RemainingCards
         {
             get { return _cards.Count - _nextCardIndex; }

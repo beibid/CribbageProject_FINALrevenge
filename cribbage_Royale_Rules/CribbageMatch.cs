@@ -238,6 +238,17 @@ namespace CribbageRoyale.Rules
             return isAbandoned;
         }
 
+        internal void StartFrom(Deck deck, int firstScore, int secondScore)
+        {
+            lock (_syncRoot)
+            {
+                _deck = deck;
+                _scoresByAccountId[_firstAccountId] = firstScore;
+                _scoresByAccountId[_secondAccountId] = secondScore;
+                DealHands();
+            }
+        }
+
         private void DealHands()
         {
             _handsByAccountId[_firstAccountId] = _deck.Deal(CardsPerPlayer);
@@ -330,13 +341,16 @@ namespace CribbageRoyale.Rules
 
         private void CountHands()
         {
-            int nonDealerAccountId = GetOpponentId(_dealerAccountId);
+            if (_phase != MatchPhase.Finished)
+            {
+                int nonDealerAccountId = GetOpponentId(_dealerAccountId);
 
-            _phase = MatchPhase.Counting;
-            CountFor(nonDealerAccountId, _countingHandsByAccountId[nonDealerAccountId], false);
-            CountFor(_dealerAccountId, _countingHandsByAccountId[_dealerAccountId], false);
-            CountFor(_dealerAccountId, _crib, true);
-            StartNextHandWhenNotFinished();
+                _phase = MatchPhase.Counting;
+                CountFor(nonDealerAccountId, _countingHandsByAccountId[nonDealerAccountId], false);
+                CountFor(_dealerAccountId, _countingHandsByAccountId[_dealerAccountId], false);
+                CountFor(_dealerAccountId, _crib, true);
+                StartNextHandWhenNotFinished();
+            }
         }
 
         private void CountFor(int accountId, List<Card> cards, bool isCrib)

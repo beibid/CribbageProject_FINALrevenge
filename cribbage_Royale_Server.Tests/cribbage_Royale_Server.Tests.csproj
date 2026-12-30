@@ -104,6 +104,8 @@
     <Compile Include="Services\AccountRegistrationServiceTests.cs" />
     <Compile Include="Services\ChatCensorTests.cs" />
     <Compile Include="Services\FriendshipTargetRulesTests.cs" />
+    <Compile Include="Services\MatchInvitationServiceTests.cs" />
+    <Compile Include="Services\MatchPlayServiceTests.cs" />
     <Compile Include="Services\RelationshipSnapshotTests.cs" />
     <Compile Include="Sessions\AuthenticatorTests.cs" />
     <Compile Include="Sessions\GuestAccountIdsTests.cs" />

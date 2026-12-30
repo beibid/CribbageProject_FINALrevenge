@@ -228,6 +228,125 @@ namespace CribbageRoyale.Server.Tests.Rules
             Assert.AreEqual(9, points);
         }
 
+        [TestMethod]
+        public void ScoreHand_FifteenPlusFlush_Returns6()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Five, CardSuit.Hearts),
+                BuildCard(CardRank.King, CardSuit.Hearts),
+                BuildCard(CardRank.Two, CardSuit.Hearts),
+                BuildCard(CardRank.Nine, CardSuit.Hearts)
+            };
+            Card cutCard = BuildCard(CardRank.Seven, CardSuit.Clubs);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(6, points);
+        }
+
+        [TestMethod]
+        public void ScoreHand_FifteenPlusNobs_Returns3()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Jack, CardSuit.Spades),
+                BuildCard(CardRank.Five, CardSuit.Hearts),
+                BuildCard(CardRank.Two, CardSuit.Diamonds),
+                BuildCard(CardRank.Nine, CardSuit.Clubs)
+            };
+            Card cutCard = BuildCard(CardRank.Seven, CardSuit.Spades);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(3, points);
+        }
+
+        [TestMethod]
+        public void ScoreHand_PairPlusFlush_Returns6()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Two, CardSuit.Hearts),
+                BuildCard(CardRank.Four, CardSuit.Hearts),
+                BuildCard(CardRank.Eight, CardSuit.Hearts),
+                BuildCard(CardRank.King, CardSuit.Hearts)
+            };
+            Card cutCard = BuildCard(CardRank.King, CardSuit.Clubs);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(6, points);
+        }
+
+        [TestMethod]
+        public void ScoreHand_PairPlusNobs_Returns3()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Jack, CardSuit.Spades),
+                BuildCard(CardRank.Four, CardSuit.Hearts),
+                BuildCard(CardRank.Four, CardSuit.Diamonds),
+                BuildCard(CardRank.Eight, CardSuit.Clubs)
+            };
+            Card cutCard = BuildCard(CardRank.Two, CardSuit.Spades);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(3, points);
+        }
+
+        [TestMethod]
+        public void ScoreHand_RunPlusFlush_Returns7()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Jack, CardSuit.Hearts),
+                BuildCard(CardRank.Queen, CardSuit.Hearts),
+                BuildCard(CardRank.King, CardSuit.Hearts),
+                BuildCard(CardRank.Two, CardSuit.Hearts)
+            };
+            Card cutCard = BuildCard(CardRank.Eight, CardSuit.Clubs);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(7, points);
+        }
+
+        [TestMethod]
+        public void ScoreHand_RunPlusNobs_Returns4()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Jack, CardSuit.Spades),
+                BuildCard(CardRank.Queen, CardSuit.Hearts),
+                BuildCard(CardRank.King, CardSuit.Diamonds),
+                BuildCard(CardRank.Two, CardSuit.Clubs)
+            };
+            Card cutCard = BuildCard(CardRank.Eight, CardSuit.Spades);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(4, points);
+        }
+
+        [TestMethod]
+        public void ScoreHand_FlushPlusNobs_Returns6()
+        {
+            List<Card> hand = new List<Card>
+            {
+                BuildCard(CardRank.Jack, CardSuit.Hearts),
+                BuildCard(CardRank.Two, CardSuit.Hearts),
+                BuildCard(CardRank.Four, CardSuit.Hearts),
+                BuildCard(CardRank.Eight, CardSuit.Hearts)
+            };
+            Card cutCard = BuildCard(CardRank.Six, CardSuit.Hearts);
+
+            int points = HandScorer.ScoreHand(hand, cutCard, false);
+
+            Assert.AreEqual(6, points);
+        }
+
         private static List<Card> BuildHeartsFlushHand()
         {
             List<Card> hand = new List<Card>

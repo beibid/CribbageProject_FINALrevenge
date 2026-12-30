@@ -20,7 +20,7 @@ namespace CribbageRoyale.Server.Services
             _sessionTokens = sessionTokens;
         }
 
-        public SessionIdentity RequireRegisteredAccount()
+        public virtual SessionIdentity RequireRegisteredAccount()
         {
             SessionIdentity identity = RequireSession();
 

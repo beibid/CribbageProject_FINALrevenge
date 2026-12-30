@@ -20,6 +20,29 @@ namespace CribbageRoyale.Server.Tests.Rules
         private const int WinningScore = 61;
         private const int MaximumActions = 5000;
         private const int FullMatchRepetitions = 20;
+        private const int SuitCount = 4;
+        private const int PlaysPerHand = 8;
+
+        private static readonly CardRank[] ThirtyOneRanks =
+        {
+            CardRank.Two, CardRank.Four, CardRank.Nine, CardRank.Six, CardRank.Queen, CardRank.Seven,
+            CardRank.Eight, CardRank.Ten, CardRank.King, CardRank.Five, CardRank.Ace, CardRank.Three,
+            CardRank.Five
+        };
+
+        private static readonly CardRank[] GoRanks =
+        {
+            CardRank.Two, CardRank.Four, CardRank.Nine, CardRank.Six, CardRank.Queen, CardRank.Seven,
+            CardRank.Three, CardRank.Ten, CardRank.King, CardRank.Queen, CardRank.Eight, CardRank.Seven,
+            CardRank.Five
+        };
+
+        private static readonly CardRank[] HisHeelsRanks =
+        {
+            CardRank.Two, CardRank.Four, CardRank.Nine, CardRank.Six, CardRank.Queen, CardRank.Seven,
+            CardRank.Eight, CardRank.Ten, CardRank.King, CardRank.Five, CardRank.Ace, CardRank.Three,
+            CardRank.Jack
+        };
 
         [TestMethod]
         public void AcceptDiscard_CardNotInHand_IsRejected()
@@ -173,6 +196,122 @@ namespace CribbageRoyale.Server.Tests.Rules
 
             Assert.IsFalse(isAbandoned);
             Assert.AreEqual(SecondAccountId, match.WinnerAccountId);
+        }
+
+        [TestMethod]
+        public void CountHands_BothPlayersReachSixtyOne_NonDealerWins()
+        {
+            CribbageMatch match = BuildMatchInPlay(ThirtyOneRanks, 59, 58);
+
+            PlayCards(match, PlaysPerHand);
+
+            Assert.AreEqual(MatchPhase.Finished, match.Phase);
+            Assert.AreEqual(SecondAccountId, match.WinnerAccountId);
+            Assert.AreEqual(WinningScore, match.GetScore(SecondAccountId));
+            Assert.AreEqual(60, match.GetScore(FirstAccountId));
+        }
+
+        [TestMethod]
+        public void AcceptPlay_LastCardReachesSixtyOne_WinsBeforeHandsAreCounted()
+        {
+            CribbageMatch match = BuildMatchInPlay(ThirtyOneRanks, 60, 58);
+
+            PlayCards(match, PlaysPerHand);
+
+            Assert.AreEqual(MatchPhase.Finished, match.Phase);
+            Assert.AreEqual(FirstAccountId, match.WinnerAccountId);
+            Assert.AreEqual(WinningScore, match.GetScore(FirstAccountId));
+            Assert.AreEqual(60, match.GetScore(SecondAccountId));
+        }
+
+        [TestMethod]
+        public void AcceptDiscard_CutCardIsJack_DealerScores2()
+        {
+            CribbageMatch match = BuildMatchInPlay(HisHeelsRanks, 0, 0);
+
+            Assert.AreEqual(2, match.GetScore(FirstAccountId));
+            Assert.AreEqual(0, match.GetScore(SecondAccountId));
+            Assert.AreEqual(MatchPhase.Playing, match.Phase);
+        }
+
+        [TestMethod]
+        public void AcceptDiscard_HisHeelsReachesSixtyOne_DealerWins()
+        {
+            CribbageMatch match = BuildMatchInPlay(HisHeelsRanks, 59, 60);
+
+            Assert.AreEqual(MatchPhase.Finished, match.Phase);
+            Assert.AreEqual(FirstAccountId, match.WinnerAccountId);
+        }
+
+        [TestMethod]
+        public void AcceptPlay_NobodyCanContinue_LastPlayerScoresGo()
+        {
+            CribbageMatch match = BuildMatchInPlay(GoRanks, 0, 0);
+
+            PlayCards(match, 3);
+
+            Assert.AreEqual(1, match.GetScore(SecondAccountId));
+            Assert.AreEqual(0, match.GetScore(FirstAccountId));
+            Assert.AreEqual(0, match.PeggingCount);
+            Assert.AreEqual(FirstAccountId, match.TurnAccountId);
+        }
+
+        [TestMethod]
+        public void AcceptPlay_CardExceedsThirtyOne_IsRejected()
+        {
+            CribbageMatch match = BuildMatchInPlay(ThirtyOneRanks, 0, 0);
+            PlayCards(match, 3);
+            Card queen = match.GetHand(FirstAccountId)[1];
+
+            bool isAccepted = match.AcceptPlay(FirstAccountId, queen);
+
+            Assert.IsFalse(isAccepted);
+            Assert.AreEqual(24, match.PeggingCount);
+            Assert.AreEqual(FirstAccountId, match.TurnAccountId);
+            Assert.AreEqual(3, match.GetHand(FirstAccountId).Count);
+        }
+
+        [TestMethod]
+        public void AcceptPlay_CountReachesThirtyOne_Scores2AndRestartsCount()
+        {
+            CribbageMatch match = BuildMatchInPlay(ThirtyOneRanks, 0, 0);
+
+            PlayCards(match, 5);
+
+            Assert.AreEqual(2, match.GetScore(SecondAccountId));
+            Assert.AreEqual(0, match.PeggingCount);
+            Assert.AreEqual(0, match.GetPlayedCards().Count);
+            Assert.AreEqual(FirstAccountId, match.TurnAccountId);
+        }
+
+        private static CribbageMatch BuildMatchInPlay(CardRank[] ranks, int firstScore, int secondScore)
+        {
+            CribbageMatch match = new CribbageMatch(MatchId, FirstAccountId, SecondAccountId);
+            match.StartFrom(BuildDeck(ranks), firstScore, secondScore);
+            DiscardFirstTwoCards(match, FirstAccountId);
+            DiscardFirstTwoCards(match, SecondAccountId);
+
+            return match;
+        }
+
+        private static Deck BuildDeck(CardRank[] ranks)
+        {
+            List<Card> cards = new List<Card>();
+
+            for (int position = 0; position < ranks.Length; position++)
+            {
+                cards.Add(new Card { Rank = ranks[position], Suit = (CardSuit)(position % SuitCount) });
+            }
+
+            return new Deck(cards);
+        }
+
+        private static void PlayCards(CribbageMatch match, int count)
+        {
+            for (int play = 0; play < count; play++)
+            {
+                PlayFirstPlayableCard(match);
+            }
         }
 
         private static CribbageMatch BuildMatchInPlay()
