@@ -31,6 +31,7 @@ namespace cribbage_Royale_PROYECTO.Views
         private MatchPhase _phase;
         private bool _isOwnTurn;
         private bool _isWinner;
+        private bool _hasWinner;
         private int _peggingCount;
         private int _stateVersion;
 
@@ -43,6 +44,7 @@ namespace cribbage_Royale_PROYECTO.Views
             _phase = MatchPhase.Discarding;
             _isOwnTurn = false;
             _isWinner = false;
+            _hasWinner = false;
             _peggingCount = 0;
             _sessionCallback = ((App)Application.Current).SessionCallback;
             _matchPlayClient = ((App)Application.Current).MatchPlayClient;
@@ -119,6 +121,7 @@ namespace cribbage_Royale_PROYECTO.Views
             _peggingCount = state.PeggingCount;
             _isOwnTurn = state.TurnAccountId != state.Rival.AccountId;
             _isWinner = IsOwnVictory(state);
+            _hasWinner = state.WinnerAccountId != 0;
             _ownCards = ResolveOwnCards(state);
             _playerHand = BuildCards(_ownCards);
             ShowHandAvailability();
@@ -154,9 +157,9 @@ namespace cribbage_Royale_PROYECTO.Views
                 ShowRivalPresence(true);
                 matchMessagePanel.HidePanel();
             }
-            else if (eventType == MatchEventType.RivalAbandoned)
+            else if (eventType == MatchEventType.MatchCancelled)
             {
-                matchMessagePanel.ShowError(Lang.Game_RivalAbandonedMessage);
+                matchMessagePanel.ShowError(Lang.Game_MatchCancelledMessage);
             }
         }
 
@@ -191,6 +194,10 @@ namespace cribbage_Royale_PROYECTO.Views
             if (_isWinner)
             {
                 text = Lang.Game_YouWon;
+            }
+            else if (!_hasWinner)
+            {
+                text = Lang.Game_MatchCancelled;
             }
 
             return text;

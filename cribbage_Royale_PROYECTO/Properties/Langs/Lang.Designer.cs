@@ -1789,7 +1789,7 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a If you leave, the match will be recorded as a loss. Do you want to continue?.
+        ///   Busca una cadena traducida similar a If you leave, the match will be cancelled and nobody will win. Do you want to continue?.
         /// </summary>
         public static string Game_LeaveConfirmationMessage {
             get {
@@ -1803,6 +1803,24 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Game_MatchAlreadyEndedMessage {
             get {
                 return ResourceManager.GetString("Game_MatchAlreadyEndedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Match cancelled.
+        /// </summary>
+        public static string Game_MatchCancelled {
+            get {
+                return ResourceManager.GetString("Game_MatchCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Not enough players left, so the match was cancelled..
+        /// </summary>
+        public static string Game_MatchCancelledMessage {
+            get {
+                return ResourceManager.GetString("Game_MatchCancelledMessage", resourceCulture);
             }
         }
         
@@ -1902,15 +1920,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Game_PlayedCardsLabel {
             get {
                 return ResourceManager.GetString("Game_PlayedCardsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Your opponent left the match. You win..
-        /// </summary>
-        public static string Game_RivalAbandonedMessage {
-            get {
-                return ResourceManager.GetString("Game_RivalAbandonedMessage", resourceCulture);
             }
         }
         

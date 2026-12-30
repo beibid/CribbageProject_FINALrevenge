@@ -80,10 +80,11 @@ namespace CribbageRoyale.Server.Tests.Services
         }
 
         [TestMethod]
-        public void AbandonMatch_MatchInProgress_NotifiesRivalAndClosesMatch()
+        public void AbandonMatch_MatchInProgress_CancelsMatchAndNotifiesRival()
         {
             _service.AbandonMatch(_match.MatchId);
 
+            Assert.AreEqual(0, _match.WinnerAccountId);
             VerifyNotificationSentTo(RivalAccountId);
             VerifyMatchIsClosed();
         }

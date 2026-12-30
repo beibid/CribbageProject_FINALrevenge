@@ -24,6 +24,7 @@ namespace CribbageRoyale.Server.Tests.Matches
         private Mock<IGameClientCallback> _callbackMock;
         private MatchInvitationRegistry _invitationRegistry;
         private MatchRoomRegistry _matchRoomRegistry;
+        private MatchDisconnectionWatcher _watcher;
 
         [TestInitialize]
         public void SetUp()
@@ -44,7 +45,8 @@ namespace CribbageRoyale.Server.Tests.Matches
             services.StateProjection = _stateProjectionMock.Object;
             services.Logger = new Mock<ILogger>().Object;
 
-            new MatchDisconnectionWatcher(_invitationRegistry, _matchRoomRegistry, services).Watch();
+            _watcher = new MatchDisconnectionWatcher(_invitationRegistry, _matchRoomRegistry, services);
+            _watcher.Watch();
         }
 
         [TestMethod]
@@ -95,14 +97,43 @@ namespace CribbageRoyale.Server.Tests.Matches
         }
 
         [TestMethod]
-        public void PlayerDisconnects_FinishedMatch_KeepsWinnerAndSendsNothing()
+        public void PlayerDisconnects_FinishedMatch_SendsNothing()
         {
             CribbageMatch match = _matchRoomRegistry.StartMatch(LeavingAccountId, RivalAccountId);
-            match.AbandonBy(RivalAccountId);
+            match.Cancel();
 
             RaiseConnectionChanged(LeavingAccountId, false);
 
-            Assert.AreEqual(LeavingAccountId, match.WinnerAccountId);
+            VerifyNoNotificationSent();
+        }
+
+        [TestMethod]
+        public void EndMatchWhenStillGone_PlayerDidNotReturn_CancelsMatchAndNotifiesRival()
+        {
+            CribbageMatch match = _matchRoomRegistry.StartMatch(LeavingAccountId, RivalAccountId);
+
+            _watcher.EndMatchWhenStillGone(LeavingAccountId);
+
+            Assert.AreEqual(MatchPhase.Finished, match.Phase);
+            Assert.AreEqual(0, match.WinnerAccountId);
+            Assert.IsFalse(_matchRoomRegistry.IsInMatch(LeavingAccountId));
+            Assert.IsFalse(_matchRoomRegistry.IsInMatch(RivalAccountId));
+            VerifyNotificationSentTo(RivalAccountId);
+            _callbackMock.Verify(
+                callback => callback.MatchStateChanged(MatchEventType.MatchCancelled, It.IsAny<MatchState>()),
+                Times.Once);
+        }
+
+        [TestMethod]
+        public void EndMatchWhenStillGone_PlayerReturned_KeepsMatch()
+        {
+            CribbageMatch match = _matchRoomRegistry.StartMatch(LeavingAccountId, RivalAccountId);
+            _playerChannelMock.Setup(channel => channel.IsPlayerConnected(LeavingAccountId)).Returns(true);
+
+            _watcher.EndMatchWhenStillGone(LeavingAccountId);
+
+            Assert.AreEqual(MatchPhase.Discarding, match.Phase);
+            Assert.IsTrue(_matchRoomRegistry.IsInMatch(LeavingAccountId));
             VerifyNoNotificationSent();
         }
 

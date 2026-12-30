@@ -958,7 +958,7 @@
     <value>Match information</value>
   </data>
 	<data name="Game_LeaveConfirmationMessage" xml:space="preserve">
-    <value>If you leave, the match will be recorded as a loss. Do you want to continue?</value>
+    <value>If you leave, the match will be cancelled and nobody will win. Do you want to continue?</value>
   </data>
 	<data name="Game_SelectTwoCardsMessage" xml:space="preserve">
     <value>You must select exactly two cards for the crib</value>
@@ -1638,9 +1638,12 @@
 	<data name="Game_RivalDisconnectedMessage" xml:space="preserve">
   <value>Your opponent disconnected. Waiting 30 seconds for them to return.</value>
 </data>
-	<data name="Game_RivalAbandonedMessage" xml:space="preserve">
-  <value>Your opponent left the match. You win.</value>
-</data>
+	<data name="Game_MatchCancelled" xml:space="preserve">
+    <value>Match cancelled</value>
+  </data>
+	<data name="Game_MatchCancelledMessage" xml:space="preserve">
+    <value>Not enough players left, so the match was cancelled.</value>
+  </data>
 	<data name="Profile_CurrentStreakLabel" xml:space="preserve">
     <value>Current streak</value>
   </data>

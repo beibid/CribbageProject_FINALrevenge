@@ -30,6 +30,18 @@ namespace CribbageRoyale.Server.Matches
             _services.PlayerChannel.PlayerConnectionChanged += PlayerChannel_PlayerConnectionChanged;
         }
 
+        internal void EndMatchWhenStillGone(int accountId)
+        {
+            CribbageMatch match;
+
+            if (!_services.PlayerChannel.IsPlayerConnected(accountId)
+                && _matchRooms.FindMatchOf(accountId, out match))
+            {
+                CancelMatch(match, accountId);
+                _matchRooms.CloseMatch(match.MatchId, accountId, match.GetOpponentId(accountId));
+            }
+        }
+
         private void PlayerChannel_PlayerConnectionChanged(object sender,
             PlayerConnectionChangedEventArgs e)
         {
@@ -60,40 +72,16 @@ namespace CribbageRoyale.Server.Matches
             }
         }
 
-        private void EndMatchWhenStillGone(int accountId)
+        private void CancelMatch(CribbageMatch match, int accountId)
         {
-            CribbageMatch match;
-
-            if (!_services.PlayerChannel.IsPlayerConnected(accountId)
-                && _matchRooms.FindMatchOf(accountId, out match))
-            {
-                int rivalAccountId = match.GetOpponentId(accountId);
-
-                if (_services.PlayerChannel.IsPlayerConnected(rivalAccountId))
-                {
-                    AwardAbandonment(match, accountId, rivalAccountId);
-                }
-                else
-                {
-                    _services.Logger.LogInformation(
-                        "Both players left match {MatchId}. The match was cancelled.",
-                        match.MatchId);
-                }
-
-                _matchRooms.CloseMatch(match.MatchId, accountId, rivalAccountId);
-            }
-        }
-
-        private void AwardAbandonment(CribbageMatch match, int accountId, int rivalAccountId)
-        {
-            if (match.AbandonBy(accountId))
+            if (match.Cancel())
             {
                 _services.Logger.LogWarning(
-                    "Player {AccountId} did not return to match {MatchId}. The rival wins by abandonment.",
+                    "Player {AccountId} did not return to match {MatchId}. The match was cancelled.",
                     accountId,
                     match.MatchId);
 
-                SendState(match, rivalAccountId, MatchEventType.RivalAbandoned);
+                SendState(match, match.GetOpponentId(accountId), MatchEventType.MatchCancelled);
             }
         }
 

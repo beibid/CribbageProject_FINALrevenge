@@ -958,7 +958,7 @@
     <value>Información de la partida</value>
   </data>
 	<data name="Game_LeaveConfirmationMessage" xml:space="preserve">
-    <value>Si abandona, la partida se registrará como derrota. ¿Desea continuar?</value>
+    <value>Si abandona, la partida se cancelará y nadie ganará. ¿Desea continuar?</value>
   </data>
 	<data name="Game_SelectTwoCardsMessage" xml:space="preserve">
     <value>Debe seleccionar exactamente dos cartas para el crib</value>
@@ -1638,9 +1638,12 @@
 	<data name="Game_RivalDisconnectedMessage" xml:space="preserve">
   <value>Tu rival se desconectó. Esperando 30 segundos a que regrese.</value>
 </data>
-	<data name="Game_RivalAbandonedMessage" xml:space="preserve">
-  <value>Tu rival abandonó la partida. Ganaste.</value>
-</data>
+	<data name="Game_MatchCancelled" xml:space="preserve">
+    <value>Partida cancelada</value>
+  </data>
+	<data name="Game_MatchCancelledMessage" xml:space="preserve">
+    <value>Ya no hay suficientes jugadores, así que la partida se canceló.</value>
+  </data>
 	<data name="Profile_CurrentStreakLabel" xml:space="preserve">
     <value>Racha actual</value>
   </data>

@@ -75,9 +75,9 @@ namespace CribbageRoyale.Contracts.DataContracts
         RivalDisconnected = 10,
 
         /// <summary>
-        /// The rival left the match and the match ended by abandonment.
+        /// The rival left the match, so it was cancelled without a winner.
         /// </summary>
         [EnumMember]
-        RivalAbandoned = 11
+        MatchCancelled = 11
     }
 }

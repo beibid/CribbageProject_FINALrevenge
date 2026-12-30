@@ -175,27 +175,37 @@ namespace CribbageRoyale.Server.Tests.Rules
         }
 
         [TestMethod]
-        public void AbandonBy_MatchInProgress_RivalWinsAndMatchFinishes()
+        public void Cancel_MatchInProgress_FinishesWithoutWinner()
         {
             CribbageMatch match = new CribbageMatch(MatchId, FirstAccountId, SecondAccountId);
 
-            bool isAbandoned = match.AbandonBy(FirstAccountId);
+            bool isCancelled = match.Cancel();
 
-            Assert.IsTrue(isAbandoned);
-            Assert.AreEqual(SecondAccountId, match.WinnerAccountId);
+            Assert.IsTrue(isCancelled);
+            Assert.AreEqual(0, match.WinnerAccountId);
             Assert.AreEqual(MatchPhase.Finished, match.Phase);
         }
 
         [TestMethod]
-        public void AbandonBy_FinishedMatch_KeepsWinner()
+        public void Cancel_FinishedMatch_KeepsWinner()
+        {
+            CribbageMatch match = BuildMatchInPlay(HisHeelsRanks, 59, 0);
+
+            bool isCancelled = match.Cancel();
+
+            Assert.IsFalse(isCancelled);
+            Assert.AreEqual(FirstAccountId, match.WinnerAccountId);
+        }
+
+        [TestMethod]
+        public void AcceptDiscard_CancelledMatch_IsRejected()
         {
             CribbageMatch match = new CribbageMatch(MatchId, FirstAccountId, SecondAccountId);
-            match.AbandonBy(FirstAccountId);
+            match.Cancel();
 
-            bool isAbandoned = match.AbandonBy(SecondAccountId);
+            bool isAccepted = DiscardFirstTwoCards(match, FirstAccountId);
 
-            Assert.IsFalse(isAbandoned);
-            Assert.AreEqual(SecondAccountId, match.WinnerAccountId);
+            Assert.IsFalse(isAccepted);
         }
 
         [TestMethod]

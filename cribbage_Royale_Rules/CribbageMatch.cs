@@ -220,22 +220,21 @@ namespace CribbageRoyale.Rules
             return isAccepted;
         }
 
-        public bool AbandonBy(int accountId)
+        public bool Cancel()
         {
-            bool isAbandoned = false;
+            bool isCancelled = false;
 
             lock (_syncRoot)
             {
                 if (_phase != MatchPhase.Finished)
                 {
-                    _winnerAccountId = GetOpponentId(accountId);
                     _phase = MatchPhase.Finished;
                     _stateVersion++;
-                    isAbandoned = true;
+                    isCancelled = true;
                 }
             }
 
-            return isAbandoned;
+            return isCancelled;
         }
 
         internal void StartFrom(Deck deck, int firstScore, int secondScore)

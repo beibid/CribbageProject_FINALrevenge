@@ -53,17 +53,17 @@ namespace CribbageRoyale.Server.Services
             SessionIdentity caller = _services.CallerSession.RequireRegisteredAccount();
             CribbageMatch match = RequireMatch(matchId, caller.AccountId);
 
-            if (match.AbandonBy(caller.AccountId))
+            if (match.Cancel())
             {
                 _logger.LogInformation(
-                    "Player {AccountId} abandoned match {MatchId}.",
+                    "Player {AccountId} abandoned match {MatchId}. The match was cancelled.",
                     caller.AccountId,
                     matchId);
 
                 SendState(
                     match,
                     match.GetOpponentId(caller.AccountId),
-                    MatchEventType.RivalAbandoned);
+                    MatchEventType.MatchCancelled);
             }
 
             CloseWhenFinished(match, caller.AccountId);

@@ -29,7 +29,7 @@ namespace CribbageRoyale.Contracts.ServiceContracts
         void PlayCard(CardPlay play);
 
         /// <summary>
-        /// Gives up the match, handing the victory to the opponent.
+        /// Gives up the match, which is cancelled without a winner.
         /// </summary>
         /// <param name="matchId">Identifier of the match being given up.</param>
         [OperationContract]

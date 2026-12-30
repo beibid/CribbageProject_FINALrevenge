@@ -94,7 +94,7 @@ namespace CribbageRoyale.Contracts.DataContracts
         public int TurnAccountId { get; set; }
 
         /// <summary>
-        /// Account that won the match, or zero while the match is running.
+        /// Account that won the match, or zero while the match is running or when it was cancelled.
         /// </summary>
         [DataMember]
         public int WinnerAccountId { get; set; }
