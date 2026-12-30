@@ -48,16 +48,15 @@ namespace CribbageRoyale.Server.Tests.Matches
         }
 
         [TestMethod]
-        public void PlayerDisconnects_DuringMatch_RivalWinsAndMatchCloses()
+        public void PlayerDisconnects_DuringMatch_KeepsMatchWhileWaiting()
         {
             CribbageMatch match = _matchRoomRegistry.StartMatch(LeavingAccountId, RivalAccountId);
 
             RaiseConnectionChanged(LeavingAccountId, false);
 
-            Assert.AreEqual(MatchPhase.Finished, match.Phase);
-            Assert.AreEqual(RivalAccountId, match.WinnerAccountId);
-            Assert.IsFalse(_matchRoomRegistry.IsInMatch(LeavingAccountId));
-            Assert.IsFalse(_matchRoomRegistry.IsInMatch(RivalAccountId));
+            Assert.AreEqual(MatchPhase.Discarding, match.Phase);
+            Assert.IsTrue(_matchRoomRegistry.IsInMatch(LeavingAccountId));
+            Assert.IsTrue(_matchRoomRegistry.IsInMatch(RivalAccountId));
         }
 
         [TestMethod]
@@ -96,7 +95,7 @@ namespace CribbageRoyale.Server.Tests.Matches
         }
 
         [TestMethod]
-        public void PlayerDisconnects_FinishedMatch_ClosesMatchWithoutChangingWinner()
+        public void PlayerDisconnects_FinishedMatch_KeepsWinnerAndSendsNothing()
         {
             CribbageMatch match = _matchRoomRegistry.StartMatch(LeavingAccountId, RivalAccountId);
             match.AbandonBy(RivalAccountId);
@@ -104,7 +103,6 @@ namespace CribbageRoyale.Server.Tests.Matches
             RaiseConnectionChanged(LeavingAccountId, false);
 
             Assert.AreEqual(LeavingAccountId, match.WinnerAccountId);
-            Assert.IsFalse(_matchRoomRegistry.IsInMatch(LeavingAccountId));
             VerifyNoNotificationSent();
         }
 

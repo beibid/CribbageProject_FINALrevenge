@@ -191,6 +191,53 @@ namespace CribbageRoyale.Server.Tests.Rules
             Assert.AreEqual(8, points);
         }
 
+        [TestMethod]
+        public void ScorePlay_RunReachingFifteen_Returns5()
+        {
+            List<Card> playedCards = new List<Card>
+            {
+                BuildCard(CardRank.Four, CardSuit.Hearts),
+                BuildCard(CardRank.Five, CardSuit.Diamonds),
+                BuildCard(CardRank.Six, CardSuit.Clubs)
+            };
+
+            int points = PlayScorer.ScorePlay(playedCards, 15);
+
+            Assert.AreEqual(5, points);
+        }
+
+        [TestMethod]
+        public void ScorePlay_PairReachingThirtyOne_Returns4()
+        {
+            List<Card> playedCards = new List<Card>
+            {
+                BuildCard(CardRank.King, CardSuit.Hearts),
+                BuildCard(CardRank.Ace, CardSuit.Diamonds),
+                BuildCard(CardRank.King, CardSuit.Clubs),
+                BuildCard(CardRank.King, CardSuit.Spades)
+            };
+
+            int points = PlayScorer.ScorePlay(playedCards, 31);
+
+            Assert.AreEqual(4, points);
+        }
+
+        [TestMethod]
+        public void ScorePlay_RunReachingThirtyOne_Returns5()
+        {
+            List<Card> playedCards = new List<Card>
+            {
+                BuildCard(CardRank.King, CardSuit.Hearts),
+                BuildCard(CardRank.Six, CardSuit.Diamonds),
+                BuildCard(CardRank.Seven, CardSuit.Clubs),
+                BuildCard(CardRank.Eight, CardSuit.Spades)
+            };
+
+            int points = PlayScorer.ScorePlay(playedCards, 31);
+
+            Assert.AreEqual(5, points);
+        }
+
         private static Card BuildCard(CardRank rank, CardSuit suit)
         {
             Card card = new Card();
