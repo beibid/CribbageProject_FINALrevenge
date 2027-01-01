@@ -28,6 +28,7 @@ namespace cribbage_Royale_PROYECTO
             ((App)Application.Current).SessionCallback.InvitationArrived += SessionCallback_InvitationArrived;
             ((App)Application.Current).SessionCallback.InvitationWithdrawn += SessionCallback_InvitationWithdrawn;
             ((App)Application.Current).SessionCallback.MatchStartReceived += SessionCallback_MatchStartReceived;
+            ((App)Application.Current).SessionCallback.MatchStateReceived += SessionCallback_MatchStateReceived;
             MainFrame.Navigated += MainFrame_Navigated;
             MainFrame.Navigate(new StartMenu());
         }
@@ -106,6 +107,16 @@ namespace cribbage_Royale_PROYECTO
             if (!_sessionEnded)
             {
                 MainFrame.Navigate(new GamePage(e.MatchStart));
+            }
+        }
+        private void SessionCallback_MatchStateReceived(object sender, MatchStateChangedEventArgs e)
+        {
+            bool isMatchOver = e.State.Phase == MatchPhase.Finished;
+            bool isResultShown = MainFrame.Content is MatchResultPage;
+
+            if (!_sessionEnded && isMatchOver && !isResultShown)
+            {
+                MainFrame.Navigate(new MatchResultPage(e.State));
             }
         }
 

@@ -413,7 +413,10 @@ namespace cribbage_Royale_PROYECTO.Views
                     CurrentSession.SessionToken,
                     _matchStart.MatchId);
 
-                NavigationService.Navigate(new Lobby());
+                if (NavigationService != null)
+                {
+                    NavigationService.Navigate(new Lobby());
+                }
             }
         }
 
