@@ -220,6 +220,8 @@ namespace CribbageRoyale.Server.Services
 
         private void StartMatch(PendingInvitation invitation)
         {
+            EnsureNeitherIsInMatch(invitation);
+
             CribbageMatch match = _services.MatchRooms.StartMatch(
                 invitation.SenderAccountId,
                 invitation.RecipientAccountId);
@@ -228,6 +230,26 @@ namespace CribbageRoyale.Server.Services
             NotifyGuest(invitation, match.MatchId);
             SendMatchState(match, invitation.SenderAccountId);
             SendMatchState(match, invitation.RecipientAccountId);
+        }
+        private void EnsureNeitherIsInMatch(PendingInvitation invitation)
+        {
+            bool isSenderBusy = _services.MatchRooms.IsInMatch(invitation.SenderAccountId);
+            bool isRecipientBusy = _services.MatchRooms.IsInMatch(invitation.RecipientAccountId);
+
+            if (isSenderBusy || isRecipientBusy)
+            {
+                NotifyDeclined(invitation);
+            }
+
+            if (isRecipientBusy)
+            {
+                throw InvitationFaultBuilder.Build(InvitationFailure.CallerBusy);
+            }
+
+            if (isSenderBusy)
+            {
+                throw InvitationFaultBuilder.Build(InvitationFailure.RecipientBusy);
+            }
         }
 
         private void SendMatchState(CribbageMatch match, int accountId)
