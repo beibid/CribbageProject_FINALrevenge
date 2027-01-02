@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+﻿using System.Collections.Generic;
+using System.ServiceModel;
 using CribbageRoyale.Contracts.DataContracts;
 using CribbageRoyale.Contracts.FaultContracts;
 using CribbageRoyale.Contracts.ServiceContracts;
@@ -226,11 +227,15 @@ namespace CribbageRoyale.Server.Services
                 invitation.SenderAccountId,
                 invitation.RecipientAccountId);
 
+            DiscardPendingInvitations(invitation.SenderAccountId);
+            DiscardPendingInvitations(invitation.RecipientAccountId);
+
             NotifyHost(invitation, match.MatchId);
             NotifyGuest(invitation, match.MatchId);
             SendMatchState(match, invitation.SenderAccountId);
             SendMatchState(match, invitation.RecipientAccountId);
         }
+
         private void EnsureNeitherIsInMatch(PendingInvitation invitation)
         {
             bool isSenderBusy = _services.MatchRooms.IsInMatch(invitation.SenderAccountId);
@@ -249,6 +254,20 @@ namespace CribbageRoyale.Server.Services
             if (isSenderBusy)
             {
                 throw InvitationFaultBuilder.Build(InvitationFailure.RecipientBusy);
+            }
+        }
+
+        private void DiscardPendingInvitations(int accountId)
+        {
+            IEnumerable<PendingInvitation> pendingInvitations =
+                _services.InvitationRegistry.TakeAllFor(accountId);
+
+            foreach (PendingInvitation pending in pendingInvitations)
+            {
+                if (pending.RecipientAccountId == accountId)
+                {
+                    NotifyDeclined(pending);
+                }
             }
         }
 

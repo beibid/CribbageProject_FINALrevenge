@@ -34,6 +34,7 @@ namespace cribbage_Royale_PROYECTO.Views
         private bool _hasWinner;
         private int _peggingCount;
         private int _stateVersion;
+        private bool _isShowingRules;
 
         public GamePage(MatchStart matchStart)
         {
@@ -46,10 +47,12 @@ namespace cribbage_Royale_PROYECTO.Views
             _isWinner = false;
             _hasWinner = false;
             _peggingCount = 0;
+            _isShowingRules = false;
             _sessionCallback = ((App)Application.Current).SessionCallback;
             _matchPlayClient = ((App)Application.Current).MatchPlayClient;
             _sessionCallback.MatchStateReceived += SessionCallback_MatchStateReceived;
             _sessionCallback.PresenceReceived += SessionCallback_PresenceReceived;
+            Loaded += GamePage_Loaded;
             Unloaded += GamePage_Unloaded;
             ShowMatchHeader();
             ShowEmptyTable();
@@ -61,6 +64,11 @@ namespace cribbage_Royale_PROYECTO.Views
             {
                 ShowState(e.State);
                 ShowMatchNotice(e.EventType);
+
+                if (e.State.Phase == MatchPhase.Finished)
+                {
+                    StopListening();
+                }
             }
         }
 
@@ -72,10 +80,24 @@ namespace cribbage_Royale_PROYECTO.Views
             }
         }
 
+        private void GamePage_Loaded(object sender, RoutedEventArgs e)
+        {
+            _isShowingRules = false;
+        }
+
         private void GamePage_Unloaded(object sender, RoutedEventArgs e)
+        {
+            if (!_isShowingRules)
+            {
+                StopListening();
+            }
+        }
+
+        private void StopListening()
         {
             _sessionCallback.MatchStateReceived -= SessionCallback_MatchStateReceived;
             _sessionCallback.PresenceReceived -= SessionCallback_PresenceReceived;
+            Loaded -= GamePage_Loaded;
             Unloaded -= GamePage_Unloaded;
         }
 
@@ -624,6 +646,7 @@ namespace cribbage_Royale_PROYECTO.Views
 
         private void RulesButton_Click(object sender, RoutedEventArgs e)
         {
+            _isShowingRules = true;
             NavigationService.Navigate(new Tutorial());
         }
     }
