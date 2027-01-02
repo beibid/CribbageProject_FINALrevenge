@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+﻿using System.Collections.Generic;
+using System.ServiceModel;
 using CribbageRoyale.Contracts.DataContracts;
 using CribbageRoyale.Contracts.FaultContracts;
 using CribbageRoyale.Contracts.ServiceContracts;
@@ -220,14 +221,54 @@ namespace CribbageRoyale.Server.Services
 
         private void StartMatch(PendingInvitation invitation)
         {
+            EnsureNeitherIsInMatch(invitation);
+
             CribbageMatch match = _services.MatchRooms.StartMatch(
                 invitation.SenderAccountId,
                 invitation.RecipientAccountId);
+
+            DiscardPendingInvitations(invitation.SenderAccountId);
+            DiscardPendingInvitations(invitation.RecipientAccountId);
 
             NotifyHost(invitation, match.MatchId);
             NotifyGuest(invitation, match.MatchId);
             SendMatchState(match, invitation.SenderAccountId);
             SendMatchState(match, invitation.RecipientAccountId);
+        }
+
+        private void EnsureNeitherIsInMatch(PendingInvitation invitation)
+        {
+            bool isSenderBusy = _services.MatchRooms.IsInMatch(invitation.SenderAccountId);
+            bool isRecipientBusy = _services.MatchRooms.IsInMatch(invitation.RecipientAccountId);
+
+            if (isSenderBusy || isRecipientBusy)
+            {
+                NotifyDeclined(invitation);
+            }
+
+            if (isRecipientBusy)
+            {
+                throw InvitationFaultBuilder.Build(InvitationFailure.CallerBusy);
+            }
+
+            if (isSenderBusy)
+            {
+                throw InvitationFaultBuilder.Build(InvitationFailure.RecipientBusy);
+            }
+        }
+
+        private void DiscardPendingInvitations(int accountId)
+        {
+            IEnumerable<PendingInvitation> pendingInvitations =
+                _services.InvitationRegistry.TakeAllFor(accountId);
+
+            foreach (PendingInvitation pending in pendingInvitations)
+            {
+                if (pending.RecipientAccountId == accountId)
+                {
+                    NotifyDeclined(pending);
+                }
+            }
         }
 
         private void SendMatchState(CribbageMatch match, int accountId)

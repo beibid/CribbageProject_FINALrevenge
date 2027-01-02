@@ -340,7 +340,7 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a This player cannot be blocked.
+        ///   Busca una cadena traducida similar a This player cannot be blocked..
         /// </summary>
         public static string Block_PlayerUnavailableMessage {
             get {
@@ -1429,7 +1429,7 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Blocked players
+        ///   Busca una cadena traducida similar a Blocked players.
         /// </summary>
         public static string Friends_BlockedPlayersButton {
             get {
@@ -2896,6 +2896,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a You.
+        /// </summary>
+        public static string MatchResult_YouLabel {
+            get {
+                return ResourceManager.GetString("MatchResult_YouLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Close.
         /// </summary>
         public static string MessagePanel_DismissButton {
@@ -3202,6 +3211,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a This player&apos;s profile is not available..
+        /// </summary>
+        public static string PublicProfile_PlayerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("PublicProfile_PlayerUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Member since {0}.
         /// </summary>
         public static string PublicProfile_RegistrationDateFormat {
@@ -3228,15 +3246,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
             }
         }
         
-        /// <summary>
-        ///   Busca una cadena traducida similar a This player&apos;s profile is not available..
-        /// </summary>
-        public static string PublicProfile_PlayerUnavailableMessage {
-            get {
-                return ResourceManager.GetString("PublicProfile_PlayerUnavailableMessage", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Busca una cadena traducida similar a Report player.
         /// </summary>
@@ -3517,6 +3526,15 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a The comment cannot be longer than 500 characters..
+        /// </summary>
+        public static string ReportPlayer_CommentTooLongMessage {
+            get {
+                return ResourceManager.GetString("ReportPlayer_CommentTooLongMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Ya existe un reporte con folio {0} para este jugador..
         /// </summary>
         public static string ReportPlayer_DuplicateReportMessageFormat {
@@ -3531,15 +3549,6 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string ReportPlayer_MissingReasonMessage {
             get {
                 return ResourceManager.GetString("ReportPlayer_MissingReasonMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The comment cannot be longer than 500 characters..
-        /// </summary>
-        public static string ReportPlayer_CommentTooLongMessage {
-            get {
-                return ResourceManager.GetString("ReportPlayer_CommentTooLongMessage", resourceCulture);
             }
         }
         
@@ -3900,6 +3909,51 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
         public static string Scoreboard_WonColumn {
             get {
                 return ResourceManager.GetString("Scoreboard_WonColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server could not access the game data, so your request was not completed. Try again in a few minutes..
+        /// </summary>
+        public static string Service_DatabaseUnavailableMessage {
+            get {
+                return ResourceManager.GetString("Service_DatabaseUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Could not connect to the server. Check your connection and try again..
+        /// </summary>
+        public static string Service_ServerUnavailableMessage {
+            get {
+                return ResourceManager.GetString("Service_ServerUnavailableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Your session is no longer valid. Sign in again to continue..
+        /// </summary>
+        public static string Service_SessionRejectedMessage {
+            get {
+                return ResourceManager.GetString("Service_SessionRejectedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server took too long to respond. Try again in a moment..
+        /// </summary>
+        public static string Service_TimeoutMessage {
+            get {
+                return ResourceManager.GetString("Service_TimeoutMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The server could not complete your request because of an unexpected error. Try again later..
+        /// </summary>
+        public static string Service_UnexpectedErrorMessage {
+            get {
+                return ResourceManager.GetString("Service_UnexpectedErrorMessage", resourceCulture);
             }
         }
         
@@ -4721,50 +4775,5 @@ namespace cribbage_Royale_PROYECTO.Properties.Langs {
                 return ResourceManager.GetString("VerifyAccount_VerifyButton", resourceCulture);
             }
         }
-        /// <summary>
-        ///   Busca una cadena traducida similar a Could not connect to the server. Check your connection and try again.
-        /// </summary>
-        public static string Service_ServerUnavailableMessage {
-            get {
-                return ResourceManager.GetString("Service_ServerUnavailableMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server took too long to respond. Try again in a moment.
-        /// </summary>
-        public static string Service_TimeoutMessage {
-            get {
-                return ResourceManager.GetString("Service_TimeoutMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server could not access the game data, so your request was not completed. Try again in a few minutes.
-        /// </summary>
-        public static string Service_DatabaseUnavailableMessage {
-            get {
-                return ResourceManager.GetString("Service_DatabaseUnavailableMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The server could not complete your request because of an unexpected error. Try again later.
-        /// </summary>
-        public static string Service_UnexpectedErrorMessage {
-            get {
-                return ResourceManager.GetString("Service_UnexpectedErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Your session is no longer valid. Sign in again to continue.
-        /// </summary>
-        public static string Service_SessionRejectedMessage {
-            get {
-                return ResourceManager.GetString("Service_SessionRejectedMessage", resourceCulture);
-            }
-        }
-        
     }
 }

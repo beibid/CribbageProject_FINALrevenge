@@ -1689,4 +1689,7 @@
 	<data name="Service_SessionRejectedMessage" xml:space="preserve">
     <value>Tu sesión ya no es válida. Vuelve a iniciar sesión para continuar.</value>
   </data>
+	<data name="MatchResult_YouLabel" xml:space="preserve">
+    <value>Tú</value>
+  </data>
 </root>
