@@ -106,9 +106,19 @@ namespace cribbage_Royale_PROYECTO
         {
             if (!_sessionEnded)
             {
+                CloseOpenDialogs();
                 MainFrame.Navigate(new GamePage(e.MatchStart));
             }
         }
+
+        private void CloseOpenDialogs()
+        {
+            foreach (Window dialog in OwnedWindows)
+            {
+                dialog.Close();
+            }
+        }
+
         private void SessionCallback_MatchStateReceived(object sender, MatchStateChangedEventArgs e)
         {
             bool isMatchOver = e.State.Phase == MatchPhase.Finished;
